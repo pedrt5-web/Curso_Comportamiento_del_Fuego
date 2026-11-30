@@ -1,0 +1,2836 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curso Interactivo: Comportamiento del Fuego y Seguridad Operacional</title>
+  <style>
+    :root {
+      --primary: #8b1e1e;
+      --primary-dark: #5e1111;
+      --primary-light: #fdf2f2;
+      --secondary: #1e293b;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --info: #0369a1;
+      --info-bg: #e0f2fe;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Barra superior institucional y de sesión */
+    header.topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      letter-spacing: 0.3px;
+      margin-bottom: 2px;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+
+    .session-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .session-badge {
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .session-timer {
+      background: rgba(0, 0, 0, 0.28);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.9rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: #fff;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #0f172a;
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background-color: #b45309;
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-success {
+      background-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background-color: #166534;
+    }
+
+    /* Contenedor principal */
+    .layout {
+      max-width: 1320px;
+      margin: 22px auto;
+      padding: 0 18px 40px;
+      display: grid;
+      grid-template-columns: 295px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Panel Lateral de Navegación y Progreso */
+    aside.sidebar {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      position: sticky;
+      top: 86px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-box {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: var(--secondary);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item button {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item button:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .nav-item button.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .nav-item button.completed:not(.active) {
+      border-left: 5px solid var(--success);
+      background: #f0fdf4;
+    }
+
+    .nav-item button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.08);
+    }
+
+    .active .status-pill {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .sidebar-actions {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Área principal */
+    main.content-area {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 32px;
+      border: 1px solid var(--border);
+      min-height: 75vh;
+    }
+
+    @media (max-width: 640px) {
+      main.content-area {
+        padding: 20px 16px;
+      }
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tipografía y bloques teóricos */
+    .module-kicker {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #fecaca;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .module-title {
+      font-size: 1.65rem;
+      color: var(--secondary);
+      margin-bottom: 10px;
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 10px;
+    }
+
+    .module-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      background: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .toc-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--secondary);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 24px;
+    }
+
+    .toc-box h4 {
+      font-size: 0.92rem;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+
+    .toc-box ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 6px 16px;
+      padding-left: 18px;
+      font-size: 0.86rem;
+    }
+
+    .toc-box a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .toc-box a:hover {
+      text-decoration: underline;
+    }
+
+    .theory-block {
+      margin-bottom: 28px;
+    }
+
+    .theory-block h3 {
+      font-size: 1.24rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .theory-block h4 {
+      font-size: 1.04rem;
+      color: var(--secondary);
+      margin: 16px 0 8px;
+    }
+
+    .theory-block p {
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    .theory-block ul, .theory-block ol {
+      margin: 10px 0 14px 24px;
+    }
+
+    .theory-block li {
+      margin-bottom: 7px;
+    }
+
+    .callout {
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin: 16px 0;
+      border-left: 5px solid var(--info);
+      background: var(--info-bg);
+    }
+
+    .callout.warning {
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .callout.danger {
+      border-left-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .callout.success {
+      border-left-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .callout-title {
+      font-weight: bold;
+      margin-bottom: 6px;
+      display: block;
+      color: var(--secondary);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.88rem;
+    }
+
+    table.data-table th, table.data-table td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      background: var(--secondary);
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    table.data-table tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 14px 0;
+    }
+
+    .mini-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .mini-card h5 {
+      color: var(--primary);
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+    }
+
+    /* Checkpoints y Evaluación */
+    .checkpoint-box {
+      background: #f8fafc;
+      border: 2px solid var(--secondary);
+      border-radius: 10px;
+      padding: 20px;
+      margin-top: 28px;
+    }
+
+    .checkpoint-box h3 {
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+
+    .question-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .question-card p.q-text {
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .option-label {
+      display: block;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .option-label:hover {
+      background: #f1f5f9;
+    }
+
+    .option-label input {
+      margin-right: 8px;
+    }
+
+    .feedback-msg {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .feedback-msg.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #86efac;
+    }
+
+    .feedback-msg.err {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fca5a5;
+    }
+
+    /* Navegación inferior de módulo */
+    .module-footer-nav {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Formulario de Inicio de Sesión / Registro */
+    .login-panel {
+      max-width: 680px;
+      margin: 10px auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 580px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-card h3 {
+      margin-bottom: 12px;
+      color: var(--secondary);
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 8px;
+    }
+
+    .badge-chip {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      background: #e2e8f0;
+      color: var(--secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR Y CONTROL DE SESIÓN -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>TECNOLOGÍA DE INCENDIOS — COMPORTAMIENTO DEL FUEGO</h1>
+        <p>Curso Interactivo Asíncrono • Fundamentos de Seguridad Bomberil y Dinámica del Fuego</p>
+      </div>
+
+      <div class="session-bar">
+        <span class="session-badge" id="headerUserDisplay">Sesión: No iniciada</span>
+        <span class="session-timer" id="sessionTimer" title="Tiempo activo en sesión">00:00:00</span>
+        <button type="button" class="btn btn-outline-light" id="btnOpenConfig" title="Configurar URL de Google Apps Script y parámetros del instructor">⚙ Instructor</button>
+        <button type="button" class="btn btn-accent" id="btnLogout" style="display:none;">Cerrar Sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- SIDEBAR DE NAVEGACIÓN -->
+    <aside class="sidebar">
+      <div class="progress-box">
+        <div class="progress-header">
+          <span>Progreso del Curso</span>
+          <span id="progressPercentText">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+        <div style="margin-top:8px; font-size:0.78rem; color:var(--muted);" id="sessionStateSummary">
+          Inicie sesión para desbloquear los módulos y guardar su avance.
+        </div>
+      </div>
+
+      <ul class="nav-list" id="navMenu">
+        <li class="nav-item">
+          <button type="button" data-target="view-login" id="nav-login" class="active">
+            <span>0. Control de Sesión</span>
+            <span class="status-pill" id="pill-login">Acceso</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" data-target="view-mod1" id="nav-mod1" disabled>
+            <span>Módulo 1: Organización y SGI</span>
+            <span class="status-pill" id="pill-mod1">Bloqueado</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" data-target="view-mod2" id="nav-mod2" disabled>
+            <span>Módulo 2: Seguridad Operacional</span>
+            <span class="status-pill" id="pill-mod2">Bloqueado</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" data-target="view-mod3" id="nav-mod3" disabled>
+            <span>Módulo 3: Física y Tetraedro</span>
+            <span class="status-pill" id="pill-mod3">Bloqueado</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" data-target="view-mod4" id="nav-mod4" disabled>
+            <span>Módulo 4: Dinámica y Extinción</span>
+            <span class="status-pill" id="pill-mod4">Bloqueado</span>
+          </button>
+        </li>
+        <li class="nav-item">
+          <button type="button" data-target="view-exam" id="nav-exam" disabled>
+            <span>Evaluación Final Certificada</span>
+            <span class="status-pill" id="pill-exam">Bloqueado</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="sidebar-actions">
+        <button type="button" class="btn btn-outline" id="btnExportBackup" disabled>💾 Respaldar Progreso (JSON)</button>
+        <button type="button" class="btn btn-outline" id="btnResetProgress" style="color:var(--danger); border-color:#fca5a5;" disabled>↺ Reiniciar Mi Progreso</button>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="content-area">
+
+      <!-- VISTA 0: CONTROL DE SESIÓN -->
+      <section id="view-login" class="view-section active">
+        <span class="module-kicker">Autenticación y Trazabilidad Académica</span>
+        <h2 class="module-title">Control de Sesión del Participante</h2>
+
+        <div class="login-panel">
+          <p style="margin-bottom:14px;">
+            Bienvenido al entorno interactivo de formación sobre <strong>Comportamiento del Fuego e Información y Seguridad para Bomberos</strong>. Su sesión registra automáticamente el tiempo de estudio, la lectura verificada de cada módulo, las comprobaciones de conocimiento y la calificación final sincronizada con Google Sheets.
+          </p>
+
+          <form id="sessionForm">
+            <div class="form-group">
+              <label for="inpNombre">Nombre y Apellido Completo *</label>
+              <input type="text" id="inpNombre" required placeholder="Ej. Pedro Simón Márquez Martínez" />
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="inpCedula">Cédula / Código de Participante *</label>
+                <input type="text" id="inpCedula" required placeholder="Ej. V-12345678 / Sección 4D61" />
+              </div>
+
+              <div class="form-group">
+                <label for="inpRol">Cargo / Unidad / Sección *</label>
+                <input type="text" id="inpRol" required placeholder="Ej. Estudiante / Brigadista / Bombero" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inpModoNav">Modo de Navegación Académica</label>
+              <select id="inpModoNav">
+                <option value="secuencial">Secuencial Guiado (Requiere aprobar cada módulo para avanzar)</option>
+                <option value="libre">Exploración Libre (Permite navegar entre módulos tras iniciar sesión)</option>
+              </select>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+              <button type="submit" class="btn btn-primary" id="btnStartSession">Iniciar / Reanudar Sesión</button>
+              <button type="button" class="btn btn-secondary" id="btnResumeSaved" style="display:none;">Continuar Sesión Guardada</button>
+            </div>
+          </form>
+
+          <div id="activeSessionDashboard" style="display:none; margin-top:22px; padding-top:18px; border-top:1px solid var(--border);">
+            <h3 style="color:var(--success); margin-bottom:10px;">✔ Sesión Activa Verificada</h3>
+            <div class="grid-2">
+              <div class="mini-card">
+                <h5>Datos del Participante</h5>
+                <p id="dashUserInfo" style="font-size:0.9rem; margin:0;"></p>
+              </div>
+              <div class="mini-card">
+                <h5>Estado de Sincronización</h5>
+                <p id="dashSyncInfo" style="font-size:0.9rem; margin:0;"></p>
+              </div>
+            </div>
+            <div style="margin-top:16px;">
+              <button type="button" class="btn btn-success" onclick="goToView('view-mod1')">Comenzar Módulo 1 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MÓDULO 1: ORGANIZACIÓN DEL SERVICIO, NORMATIVA Y SGI (AMPLIADO 5X)    -->
+      <!-- ===================================================================== -->
+      <section id="view-mod1" class="view-section">
+        <span class="module-kicker">Módulo 1 de 4 • Capítulo 1 (Parte I)</span>
+        <h2 class="module-title">Organización del Cuerpo de Bomberos, Normativa Profesional y Sistema de Gestión de Incidentes (SGI)</h2>
+
+        <div class="module-meta">
+          <span><strong>Fuente Técnica:</strong> 1 Comportamiento del fuego.pdf (Cap. 1)</span>
+          <span><strong>Tiempo estimado de lectura:</strong> 25 min</span>
+          <span><strong>Requisito:</strong> Lectura completa + Comprobación (mín. 75%)</span>
+        </div>
+
+        <div class="toc-box">
+          <h4>Contenido Detallado del Módulo 1</h4>
+          <ul>
+            <li><a href="#m1-s1">1.1 Naturaleza, misión y evolución histórica</a></li>
+            <li><a href="#m1-s2">1.2 Categorías del personal y estructura por compañías</a></li>
+            <li><a href="#m1-s3">1.3 Principios fundamentales de organización y mando</a></li>
+            <li><a href="#m1-s4">1.4 Perfiles ocupacionales y normas NFPA aplicables</a></li>
+            <li><a href="#m1-s5">1.5 Políticas, procedimientos y PAN</a></li>
+            <li><a href="#m1-s6">1.6 Sistema de Gestión de Incidentes (SGI) y PAI</a></li>
+          </ul>
+        </div>
+
+        <div class="theory-block" id="m1-s1">
+          <h3>1.1 Naturaleza, Misión y Evolución Histórica del Servicio de Bomberos</h3>
+          <p>
+            El servicio de extinción de incendios constituye una institución esencial de protección civil cuya razón de ser se sintetiza en tres deberes operacionales permanentes: <strong>mantener la seguridad pública, estabilizar los incidentes de emergencia y conservar los bienes</strong>. Aunque la percepción ciudadana suele asociar al bombero únicamente con el combate directo de las llamas, el alcance moderno de la profesión comprende la prevención de incendios, la educación comunitaria sobre seguridad vital, el rescate técnico en múltiples escenarios, la respuesta ante materiales peligrosos y la atención médica de urgencia.
+          </p>
+          <p>
+            Desde una perspectiva histórica y doctrinaria, el desarrollo de los cuerpos de bomberos ha estado marcado por grandes catástrofes urbanas e industriales que evidenciaron la necesidad de contar con personal entrenado, códigos de construcción estrictos y suministro hidráulico confiable. En América del Norte y en los sistemas basados en estándares NFPA, la profesionalización se consolidó mediante la transición desde brigadas vecinales improvisadas hacia organizaciones estructuradas con cadenas de mando definidas, equipamiento normalizado y programas de capacitación continua.
+          </p>
+          <div class="callout">
+            <span class="callout-title">Triada Misional de los Cuerpos de Bomberos</span>
+            Toda decisión táctica y estratégica en una emergencia debe subordinarse a tres prioridades jerárquicas inalterables: <strong>(1) Seguridad vital</strong> (protección de la vida de los bomberos y de los ciudadanos en peligro), <strong>(2) Estabilización del incidente</strong> (detener la propagación y controlar la causa del evento) y <strong>(3) Conservación de bienes</strong> (minimizar daños directos por el fuego e indirectos por el agua, humo o calor).
+          </div>
+        </div>
+
+        <div class="theory-block" id="m1-s2">
+          <h3>1.2 Categorías del Personal y Estructura Operativa por Compañías</h3>
+          <p>
+            Los departamentos o cuerpos de bomberos se organizan administrativamente según la modalidad de vinculación laboral de su personal, distinguiéndose tres categorías principales:
+          </p>
+          <ul>
+            <li><strong>Bomberos profesionales (asalariados):</strong> Personal de dedicación exclusiva cuya ocupación principal y remunerada es el servicio contra incendios y emergencias, operando habitualmente bajo guardias rotativas de 24 horas o turnos estructurados para garantizar cobertura ininterrumpida.</li>
+            <li><strong>Bomberos eventuales a sueldo (paid-on-call):</strong> Personal que desempeña otras actividades laborales cotidianas, pero recibe una compensación económica específica cada vez que responde a una alarma, participa en un incidente o asiste a sesiones programadas de entrenamiento.</li>
+            <li><strong>Bomberos voluntarios:</strong> Ciudadanos capacitados que prestan servicio sin remuneración salarial por vocación cívica y compromiso comunitario. Estadísticamente, tanto el número de bomberos voluntarios como la cantidad de cuerpos voluntarios superan ampliamente a los de carácter exclusivamente profesional.</li>
+          </ul>
+          <p>
+            En el plano táctico, la unidad operativa básica de un cuerpo de bomberos es la <strong>compañía</strong>, integrada por un vehículo especializado, su dotación de personal y un oficial al mando (habitualmente con rango de teniente o capitán). Según su misión primaria, las compañías se clasifican en:
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tipo de Compañía</th>
+                <th>Dotación y Equipamiento Típico</th>
+                <th>Funciones Principales en la Escena</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Compañía de Autobomba (Engine)</strong></td>
+                <td>Vehículo con bomba centrífuga, tanque de agua, mangueras de ataque y suministro, boquillas y herramientas básicas.</td>
+                <td>Despliegue de líneas de mangueras, abastecimiento de agua desde hidrantes o fuentes estáticas, aplicación de agentes extintores y control directo del fuego.</td>
+              </tr>
+              <tr>
+                <td><strong>Compañía de Vehículos-Escala (Truck / Ladder)</strong></td>
+                <td>Autoescala aérea o plataforma elevadora, escalas portátiles, ventiladores, herramientas de entrada forzada y corte.</td>
+                <td>Búsqueda y rescate en altura, ventilación táctica (vertical y horizontal), entrada forzada, iluminación, corte de suministros y revisión de propagación oculta.</td>
+              </tr>
+              <tr>
+                <td><strong>Compañía de Rescate (Rescue Squad)</strong></td>
+                <td>Unidad equipada con herramientas hidráulicas/neumáticas de extricación, apuntalamiento, cuerdas y equipos de detección.</td>
+                <td>Rescate vehicular pesado, espacios confinados, estructuras colapsadas, rescate vertical y apoyo especializado en búsqueda primaria.</td>
+              </tr>
+              <tr>
+                <td><strong>Compañía Forestal (Brush / Wildland)</strong></td>
+                <td>Vehículos todo terreno 4x4 de alta movilidad, bombas portátiles, mochilas de agua y herramientas manuales de zapa.</td>
+                <td>Combate de incendios de vegetación, interfaz urbano-forestal, apertura de líneas de defensa y liquidación de perímetros.</td>
+              </tr>
+              <tr>
+                <td><strong>Compañía de Materiales Peligrosos (HazMat)</strong></td>
+                <td>Trajes encapsulados nivel A/B, detectores multigas, kits de taponamiento, neutralizantes y duchas de descontaminación.</td>
+                <td>Identificación de sustancias químicas, contención de fugas o derrames, monitoreo atmosférico y descontaminación de víctimas y personal.</td>
+              </tr>
+              <tr>
+                <td><strong>Compañía Médica de Urgencia (EMS)</strong></td>
+                <td>Ambulancias de soporte vital básico (SVB) o avanzado (SVA) con desfibriladores, oxigenoterapia e inmovilización.</td>
+                <td>Triaje, estabilización prehospitalaria de lesionados, rehabilitación médica de bomberos en escena y traslado asistido.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theory-block" id="m1-s3">
+          <h3>1.3 Principios Fundamentales de Organización y Mando</h3>
+          <p>
+            Para que múltiples compañías operen de manera coordinada bajo condiciones de alto estrés, ruido y peligro inminente, la estructura organizativa descansa sobre cuatro principios clásicos de administración y mando operacional:
+          </p>
+          <div class="grid-2">
+            <div class="mini-card">
+              <h5>1. Unidad de Mando</h5>
+              <p>Establece que cada bombero debe informar y recibir órdenes de <strong>un único supervisor directo</strong>. Este principio elimina instrucciones contradictorias, evita que el personal quede sin supervisión y garantiza responsabilidad clara en cada sector de trabajo.</p>
+            </div>
+            <div class="mini-card">
+              <h5>2. Alcance de Control</h5>
+              <p>Define el número máximo de subordinados o unidades que un solo oficial puede supervisar eficazmente. Por regla general en operaciones de emergencia, el alcance óptimo oscila entre <strong>tres (3) y siete (7) personas</strong>, siendo cinco (5) el valor ideal.</p>
+            </div>
+            <div class="mini-card">
+              <h5>3. División del Trabajo</h5>
+              <p>Consiste en fragmentar las tareas globales del incidente en asignaciones específicas y manejables para cada compañía o equipo, evitando la duplicación innecesaria de esfuerzos y asegurando que ninguna función crítica quede desatendida.</p>
+            </div>
+            <div class="mini-card">
+              <h5>4. Disciplina</h5>
+              <p>Comprende el establecimiento de límites claros respecto al rendimiento esperado y el cumplimiento riguroso de las normas, reglamentos y órdenes tácticas. La disciplina puede ser <em>preventiva</em> (formación y liderazgo) o <em>correctiva</em> (sanciones administrativas ante incumplimientos).</p>
+            </div>
+          </div>
+          <p>
+            Asimismo, las organizaciones bomberiles articulan su funcionamiento mediante la combinación de <strong>personal de línea</strong> (quienes ejecutan directamente las operaciones de emergencia, prevención e inspección) y <strong>personal de apoyo o asesoría (staff)</strong> (quienes brindan soporte técnico en capacitación, mantenimiento de flota, finanzas, recursos humanos y comunicaciones).
+          </p>
+        </div>
+
+        <div class="theory-block" id="m1-s4">
+          <h3>1.4 Perfiles Ocupacionales y Normas NFPA de Cualificación Profesional</h3>
+          <p>
+            La Asociación Nacional de Protección contra el Fuego (NFPA) establece los requisitos mínimos de desempeño profesional (JPR, <em>Job Performance Requirements</em>) para cada función dentro del servicio de bomberos. Dominar esta correspondencia normativa permite delimitar competencias y responsabilidades legales:
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Norma NFPA</th>
+                <th>Cargo / Especialidad</th>
+                <th>Competencias y Alcance Operativo</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>NFPA 1001</strong></td>
+                <td>Bombero I y Bombero II</td>
+                <td>Nivel I: actuación bajo supervisión directa en extinción básica, rescate y conservación. Nivel II: actuación bajo supervisión general, liderazgo de equipos pequeños, mantenimiento avanzado y coordinación inicial.</td>
+              </tr>
+              <tr>
+                <td><strong>NFPA 1002</strong></td>
+                <td>Conductor / Operario de Vehículos</td>
+                <td>Conducción segura de emergencia, posicionamiento táctico, operación de bombas centrífugas, cálculos hidráulicos y manejo de dispositivos aéreos.</td>
+              </tr>
+              <tr>
+                <td><strong>NFPA 1021</strong></td>
+                <td>Oficial de Bomberos (I al IV)</td>
+                <td>Supervisión de compañía (Oficial I), gestión de múltiples compañías, administración presupuestaria, evaluación del personal y mando estratégico.</td>
+              </tr>
+              <tr>
+                <td><strong>NFPA 1521</strong></td>
+                <td>Oficial de Seguridad del Incidente</td>
+                <td>Monitoreo de condiciones peligrosas en escena, evaluación de integridad estructural, control de equipos de intervención rápida (RIT) y facultad para detener acciones inseguras.</td>
+              </tr>
+              <tr>
+                <td><strong>NFPA 1061</strong></td>
+                <td>Personal de Telecomunicaciones</td>
+                <td>Recepción de llamadas de emergencia, despacho asistido por computadora, coordinación radial y gestión de comunicaciones interinstitucionales.</td>
+              </tr>
+              <tr>
+                <td><strong>NFPA 1003</strong></td>
+                <td>Bombero de Aeropuerto (ARFF)</td>
+                <td>Rescate y extinción en aeronaves, manejo de agentes espumógenos y polvos químicos especiales, conocimiento de fuselajes y combustibles de aviación.</td>
+              </tr>
+              <tr>
+                <td><strong>NFPA 472</strong></td>
+                <td>Respondedor a Materiales Peligrosos</td>
+                <td>Niveles de Advertencia, Operaciones, Técnico y Especialista para identificación, aislamiento y control de incidentes químicos, biológicos o radiológicos.</td>
+              </tr>
+              <tr>
+                <td><strong>NFPA 1031 / 1033</strong></td>
+                <td>Inspector e Investigador de Incendios</td>
+                <td>NFPA 1031: verificación de códigos de prevención y sistemas fijos. NFPA 1033: determinación científica de origen, causa y desarrollo del incendio.</td>
+              </tr>
+              <tr>
+                <td><strong>NFPA 1035 / 1041</strong></td>
+                <td>Educador Público e Instructor</td>
+                <td>NFPA 1035: programas comunitarios de prevención. NFPA 1041: diseño instruccional, impartición de clases prácticas y evaluación de bomberos.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theory-block" id="m1-s5">
+          <h3>1.5 Regulaciones, Políticas, Procedimientos y PAN</h3>
+          <p>
+            El marco normativo interno de un cuerpo de bomberos diferencia claramente entre directrices generales y protocolos de ejecución:
+          </p>
+          <ul>
+            <li><strong>Políticas:</strong> Son declaraciones guía emitidas por la alta dirección que orientan la toma de decisiones del personal (por ejemplo, la política de uso obligatorio de equipo de protección personal completo en cualquier atmósfera potencialmente peligrosa).</li>
+            <li><strong>Procedimientos:</strong> Son instrucciones detalladas paso a paso que describen exactamente cómo debe ejecutarse una tarea específica (por ejemplo, la secuencia de prueba semanal de presión de un equipo de respiración autónoma).</li>
+            <li><strong>Procedimientos de Actuación Normalizados (PAN / SOP):</strong> Constituyen documentos escritos estándar que establecen las acciones operativas esperadas ante escenarios recurrentes de emergencia. Todo PAN se redacta respetando la jerarquía de prioridades: seguridad vital, estabilización del incidente y conservación de bienes.</li>
+          </ul>
+          <p>
+            Adicionalmente, el cuerpo de bomberos mantiene una estrecha articulación con organismos externos como cuerpos policiales (control de tráfico y perímetros de seguridad), servicios públicos (corte de energía eléctrica y gas natural), agencias ambientales y autoridades de gestión de riesgos.
+          </p>
+        </div>
+
+        <div class="theory-block" id="m1-s6">
+          <h3>1.6 Sistema de Gestión de Incidentes (SGI) y Plan de Acción del Incidente (PAI)</h3>
+          <p>
+            El <strong>Sistema de Gestión de Incidentes (SGI / ICS)</strong> es una estructura organizativa estandarizada, flexible y modular diseñada para administrar recursos humanos y materiales desde incidentes cotidianos hasta catástrofes de gran escala. Su arquitectura se divide en cinco áreas funcionales principales:
+          </p>
+          <ol>
+            <li><strong>Mando:</strong> Encabezado por el <strong>Jefe de Incidente (IC)</strong>, responsable global de la estrategia, seguridad y resultados. Cuenta con el apoyo del <em>Personal de Mando</em>:
+              <ul>
+                <li><em>Oficial de Seguridad:</em> Vigila las condiciones ambientales y operativas, con autoridad inmediata para suspender maniobras que impliquen riesgo inminente de muerte o lesión grave.</li>
+                <li><em>Oficial de Enlace:</em> Punto de contacto con representantes de otras agencias de apoyo.</li>
+                <li><em>Oficial de Información Pública:</em> Gestiona comunicados oficiales hacia los medios de comunicación y la comunidad.</li>
+              </ul>
+            </li>
+            <li><strong>Operaciones:</strong> Dirige todas las acciones tácticas destinadas a resolver directamente el incidente (combate de incendios, rescate, ventilación), organizándose en Divisiones (áreas geográficas), Grupos (funciones específicas) y Ramas.</li>
+            <li><strong>Planificación:</strong> Recopila, evalúa y difunde información táctica, rastrea el estado de los recursos en escena y elabora el <strong>Plan de Acción del Incidente (PAI)</strong>.</li>
+            <li><strong>Logística:</strong> Proporciona instalaciones, servicios y materiales necesarios para sostener la operación, subdividiéndose en la <em>Rama de Soporte</em> (abastecimiento, instalaciones, transporte terrestre) y la <em>Rama de Servicio</em> (comunicaciones, asistencia médica al personal, alimentación).</li>
+            <li><strong>Finanzas / Administración:</strong> Controla costos operativos, tiempos de trabajo del personal, adquisiciones de emergencia y reclamaciones por daños.</li>
+          </ol>
+
+          <div class="callout warning">
+            <span class="callout-title">Cinco Prioridades del Plan de Acción del Incidente (PAI) y Gestión del Estrés Crítico</span>
+            Todo PAI debe estructurarse siguiendo estas cinco prioridades en estricto orden:
+            <br><strong>1.</strong> Preservar la seguridad y supervivencia del personal interviniente.
+            <br><strong>2.</strong> Rescatar o evacuar a las personas en peligro inminente.
+            <br><strong>3.</strong> Eliminar o controlar el peligro principal.
+            <br><strong>4.</strong> Ejecutar el control de pérdidas (salvamento y protección de bienes).
+            <br><strong>5.</strong> Limpiar el área y proteger el medioambiente.
+            <br><br>
+            <strong>Salud Mental y Estrés en Incidentes Críticos (CISD):</strong> Tras eventos traumáticos (muerte de un compañero, víctimas infantiles, incidentes con múltiples víctimas), se aplica una sesión breve de <em>difuminación (defusing)</em> al finalizar cada turno si la operación continúa, y el <strong>análisis completo del estrés en incidentes críticos se realiza 72 horas después</strong> de haber finalizado el trabajo del incidente.
+          </div>
+        </div>
+
+        <!-- COMPROBACIÓN DE CONOCIMIENTO MÓDULO 1 -->
+        <div class="checkpoint-box" id="cp-mod1">
+          <h3>Comprobación de Conocimiento — Módulo 1</h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">Responda las 4 preguntas basadas en el Capítulo 1. Requiere al menos 3 aciertos (75%) para aprobar este módulo.</p>
+
+          <div class="question-card" data-q="m1q1" data-ans="b">
+            <p class="q-text">1. ¿Cuál es el rango óptimo de subordinados que define el principio de alcance de control en operaciones de emergencia?</p>
+            <label class="option-label"><input type="radio" name="m1q1" value="a"> Entre 1 y 2 bomberos por oficial.</label>
+            <label class="option-label"><input type="radio" name="m1q1" value="b"> Entre 3 y 7 bomberos supervisados eficazmente por un oficial (siendo 5 el ideal).</label>
+            <label class="option-label"><input type="radio" name="m1q1" value="c"> Entre 10 y 15 bomberos por compañía.</label>
+            <div class="feedback-msg" id="fb-m1q1"></div>
+          </div>
+
+          <div class="question-card" data-q="m1q2" data-ans="c">
+            <p class="q-text">2. ¿Qué norma NFPA establece los requisitos de cualificación profesional para el Oficial de Seguridad del Incidente?</p>
+            <label class="option-label"><input type="radio" name="m1q2" value="a"> NFPA 1001</label>
+            <label class="option-label"><input type="radio" name="m1q2" value="b"> NFPA 1033</label>
+            <label class="option-label"><input type="radio" name="m1q2" value="c"> NFPA 1521</label>
+            <div class="feedback-msg" id="fb-m1q2"></div>
+          </div>
+
+          <div class="question-card" data-q="m1q3" data-ans="a">
+            <p class="q-text">3. Dentro del Sistema de Gestión de Incidentes (SGI), ¿qué rama de Logística gestiona comunicaciones, asistencia médica al personal y alimentación?</p>
+            <label class="option-label"><input type="radio" name="m1q3" value="a"> Rama de Servicio.</label>
+            <label class="option-label"><input type="radio" name="m1q3" value="b"> Rama de Soporte.</label>
+            <label class="option-label"><input type="radio" name="m1q3" value="c"> Sección de Finanzas.</label>
+            <div class="feedback-msg" id="fb-m1q3"></div>
+          </div>
+
+          <div class="question-card" data-q="m1q4" data-ans="b">
+            <p class="q-text">4. ¿Cuándo debe realizarse el análisis completo del estrés en incidentes críticos (CISD) tras finalizar el trabajo en una emergencia traumática?</p>
+            <label class="option-label"><input type="radio" name="m1q4" value="a"> Inmediatamente en la escena antes de recoger mangueras.</label>
+            <label class="option-label"><input type="radio" name="m1q4" value="b"> 72 horas después de haber finalizado el trabajo del incidente.</label>
+            <label class="option-label"><input type="radio" name="m1q4" value="c"> Únicamente 30 días después mediante evaluación psicológica anual.</label>
+            <div class="feedback-msg" id="fb-m1q4"></div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="evaluateCheckpoint('mod1')">Verificar Respuestas del Módulo 1</button>
+          <div id="result-mod1" style="margin-top:12px; font-weight:bold;"></div>
+        </div>
+
+        <div class="module-footer-nav">
+          <button type="button" class="btn btn-outline" onclick="goToView('view-login')">← Volver a Sesión</button>
+          <button type="button" class="btn btn-success" id="next-mod1" onclick="goToView('view-mod2')" disabled>Siguiente: Módulo 2 →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MÓDULO 2: SEGURIDAD OPERACIONAL EN VEHÍCULOS, PARQUE Y ESCENA (5X)    -->
+      <!-- ===================================================================== -->
+      <section id="view-mod2" class="view-section">
+        <span class="module-kicker">Módulo 2 de 4 • Capítulo 1 (Parte II)</span>
+        <h2 class="module-title">Seguridad Integral del Bombero: Desplazamiento Vehicular, Parque, Herramientas, Entrenamiento y Escena</h2>
+
+        <div class="module-meta">
+          <span><strong>Fuente Técnica:</strong> 1 Comportamiento del fuego.pdf (Cap. 1)</span>
+          <span><strong>Tiempo estimado de lectura:</strong> 25 min</span>
+          <span><strong>Requisito:</strong> Lectura completa + Comprobación (mín. 75%)</span>
+        </div>
+
+        <div class="toc-box">
+          <h4>Contenido Detallado del Módulo 2</h4>
+          <ul>
+            <li><a href="#m2-s1">2.1 Seguridad en respuesta vehicular y dispositivos aéreos</a></li>
+            <li><a href="#m2-s2">2.2 Seguridad en el parque de bomberos y talleres</a></li>
+            <li><a href="#m2-s3">2.3 Uso seguro de herramientas manuales y motorizadas</a></li>
+            <li><a href="#m2-s4">2.4 Seguridad en el entrenamiento (NFPA 1500)</a></li>
+            <li><a href="#m2-s5">2.5 Control de riesgos y contabilización en la escena</a></li>
+            <li><a href="#m2-s6">2.6 Seguridad en emergencias eléctricas y peligros ocultos</a></li>
+          </ul>
+        </div>
+
+        <div class="theory-block" id="m2-s1">
+          <h3>2.1 Seguridad en la Respuesta Vehicular y Dispositivos Aéreos</h3>
+          <p>
+            Los accidentes de tránsito durante el desplazamiento hacia o desde una emergencia representan históricamente una de las principales causas de fallecimiento y lesiones incapacitantes en bomberos. La seguridad vehicular exige disciplina absoluta tanto del conductor como de toda la tripulación:
+          </p>
+          <ul>
+            <li><strong>Prohibición de vestirse en movimiento:</strong> Ningún bombero debe ponerse el equipo de protección personal (chaquetón, pantalón, botas o arnés de SCBA) mientras el vehículo está en marcha. El personal debe abordar completamente equipado o colocarse el equipo una vez que la unidad se haya detenido por completo en un lugar seguro.</li>
+            <li><strong>Sujeción obligatoria:</strong> Todos los ocupantes deben viajar debidamente sentados dentro de cabinas cerradas y con los cinturones de seguridad abrochados antes de que el vehículo inicie la marcha. Nunca se debe viajar de pie en estribos traseros o laterales.</li>
+            <li><strong>Protección auditiva:</strong> El ruido generado por motores diésel pesados, bocinas de aire y sirenas supera frecuentemente niveles seguros. Se exige el uso de protección auditiva siempre que el nivel de presión sonora exceda los <strong>90 decibelios (dB)</strong>, utilizando sistemas con intercomunicador integrado cuando sea necesario mantener comunicación interna.</li>
+            <li><strong>Conducción defensiva de emergencia:</strong> Las luces de emergencia y sirenas solicitan el derecho de paso, pero <em>no lo garantizan automáticamente</em>. El conductor debe detenerse completamente en señales de alto o semáforos en rojo antes de cruzar intersecciones, mantener distancia de seguimiento ampliada debido al peso del tanque de agua y evitar velocidades excesivas.</li>
+          </ul>
+          <div class="callout danger">
+            <span class="callout-title">Protocolo Crítico ante Contacto Eléctrico en Dispositivos Aéreos</span>
+            Si una autoescala aérea o plataforma elevadora entra en contacto o se aproxima peligrosamente a líneas eléctricas energizadas de alta tensión, el chasis completo del vehículo puede energizarse. <strong>NUNCA toque simultáneamente el vehículo y el suelo, ni utilice los pasamanos metálicos para descender.</strong> Si debe abandonar la unidad, <strong>salte fuera del vehículo con ambos pies juntos</strong> para evitar la tensión de paso y aléjese dando saltos cortos o arrastrando los pies sin separarlos.
+          </div>
+        </div>
+
+        <div class="theory-block" id="m2-s2">
+          <h3>2.2 Seguridad en el Parque de Bomberos y Áreas de Mantenimiento</h3>
+          <p>
+            Una proporción significativa de lesiones no fatales (esguinces, caídas, cortes y lumbalgias) ocurre dentro del propio parque de bomberos durante labores rutinarias de limpieza, mantenimiento y acondicionamiento físico:
+          </p>
+          <ul>
+            <li><strong>Ergonomía y levantamiento de cargas:</strong> Al levantar mangueras enrolladas, bidones de espuma o equipos pesados, se debe mantener la espalda recta, flexionar las rodillas y utilizar la musculatura de las piernas, solicitando ayuda cuando la carga exceda la capacidad individual.</li>
+            <li><strong>Prevención de caídas y deslizamientos:</strong> Mantener los pisos de la sala de máquinas libres de manchas de aceite, combustible, agua o detergentes. Al descender de vehículos altos, hacerlo de frente a la cabina manteniendo tres puntos de contacto, sin saltar desde los peldaños.</li>
+            <li><strong>Control de gases de escape:</strong> Los motores diésel emiten monóxido de carbono y partículas cancerígenas; los parques deben contar con extractores locales acoplados al tubo de escape o abrir completamente los portones antes de encender las unidades.</li>
+            <li><strong>Almacenamiento seguro:</strong> Los líquidos inflamables, combustibles de motosierras y productos químicos de limpieza deben almacenarse en gabinetes homologados y ventilados, lejos de fuentes de ignición como calentadores de agua o cuadros eléctricos.</li>
+          </ul>
+        </div>
+
+        <div class="theory-block" id="m2-s3">
+          <h3>2.3 Uso Seguro de Herramientas Manuales, Eléctricas y Motorizadas</h3>
+          <p>
+            Las herramientas de entrada forzada, corte y ventilación multiplican la fuerza humana, pero su uso incorrecto genera fallos catastróficos o proyecciones de fragmentos:
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Categoría de Herramienta</th>
+                <th>Prácticas Obligatorias de Seguridad</th>
+                <th>Prácticas Prohibidas / Riesgos Críticos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Herramientas Manuales</strong> (Hachas, Halligan, llaves, palancas)</td>
+                <td>Transportar herramientas cortantes con el filo hacia abajo y alejado del cuerpo; inspeccionar mangos de fibra de vidrio o madera antes de cada guardia; usar gafas y guantes.</td>
+                <td><strong>Prohibido usar tubos alargadores caseros</strong> ("cheater bars") sobre llaves o palancas para aumentar el torque, ya que provocan fractura súbita de la herramienta y caídas violentas.</td>
+              </tr>
+              <tr>
+                <td><strong>Herramientas Eléctricas</strong> (Taladros, sierras circulares, ventiladores)</td>
+                <td>Verificar integridad del aislamiento de cables; utilizar <strong>enchufe de tres clavijas con toma a tierra</strong> en toda herramienta que no posea doble aislamiento certificado; usar interruptores GFCI en ambientes húmedos.</td>
+                <td>Prohibido cortar o anular la tercera clavija de tierra; prohibido operar herramientas eléctricas estándar en presencia de agua estancada sin protección diferencial.</td>
+              </tr>
+              <tr>
+                <td><strong>Herramientas Motorizadas</strong> (Motosierras y sierras tronzadoras)</td>
+                <td>Usar protección ocular, facial, auditiva y perneras anticorte; mantener firme agarre con ambas manos; apoyar la sierra antes de acelerar.</td>
+                <td><strong>Prohibido operar sierras en atmósferas inflamables o explosivas</strong> (las chispas y el escape caliente provocan ignición). <strong>Nunca rellenar el depósito de combustible con el motor o escape caliente</strong>; dejar enfriar antes de reabastecer.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theory-block" id="m2-s4">
+          <h3>2.4 Seguridad en el Entrenamiento y Acondicionamiento Físico (NFPA 1500)</h3>
+          <p>
+            La norma <strong>NFPA 1500</strong> (<em>Norma sobre el Programa de Seguridad y Salud Ocupacional del Departamento de Bomberos</em>) establece los estándares mínimos para prevenir accidentes durante las prácticas y ejercicios reales:
+          </p>
+          <ul>
+            <li><strong>Frecuencia mínima de entrenamiento:</strong> Todo personal que participe en operaciones de incendios estructurales debe recibir capacitación práctica de manera continua, exigiendo <strong>como mínimo una (1) sesión de entrenamiento mensual</strong> para mantener destrezas operativas y <strong>al menos dos (2) sesiones anuales</strong> específicas cuando se introduzcan nuevos procedimientos, vehículos o equipos especializados.</li>
+            <li><strong>Prácticas con fuego real (NFPA 1403):</strong> Exigen inspección previa de la estructura de entrenamiento, eliminación de materiales combustibles prohibidos (plásticos espumados, neumáticos, líquidos inflamables como acelerantes), líneas de mangueras cargadas de respaldo, oficial de seguridad dedicado y verificación médica previa y posterior de los participantes.</li>
+            <li><strong>Aptitud física y rehabilitación:</strong> El esfuerzo cardiovascular extremo bajo estrés térmico exige programas permanentes de acondicionamiento aeróbico y fuerza, complementados en escena con puestos de rehabilitación (hidratación, enfriamiento activo y monitoreo de signos vitales tras consumir uno o dos cilindros de SCBA).</li>
+          </ul>
+        </div>
+
+        <div class="theory-block" id="m2-s5">
+          <h3>2.5 Control de Riesgos y Sistemas de Contabilización en la Escena</h3>
+          <p>
+            Una vez arribado al lugar del incidente, la primera prioridad absoluta del Jefe de Incidente es <strong>la seguridad de los bomberos</strong>, seguida inmediatamente por <strong>la seguridad de las víctimas o ciudadanos atrapados</strong>. Para sostener esta prioridad en entornos de visibilidad nula y alto riesgo de colapso, se aplican protocolos estrictos de control de personal:
+          </p>
+          <ul>
+            <li><strong>Integridad de equipo (Trabajo en parejas):</strong> Ningún bombero debe ingresar solo a una zona de peligro inmediato para la vida o la salud (IDLH). Los equipos deben entrar, trabajar y salir juntos manteniendo contacto visual, físico o vocal constante.</li>
+            <li><strong>Sistema de Contabilización del Personal (PAS):</strong> Permite al mando conocer en todo momento quién está dentro de la zona caliente, en qué sector opera y cuánto tiempo lleva expuesto. Se implementa mediante:
+              <ul>
+                <li><em>Etiquetas personales de identificación (Passport / Tags):</em> Cada bombero entrega su etiqueta al oficial de compañía o al oficial de control de acceso antes de cruzar el perímetro de riesgo.</li>
+                <li><em>Etiquetas de control de SCBA:</em> Se retiran del equipo de respiración autónoma al activar el cilindro y se depositan en el tablero de control de aire, registrando la hora de entrada y presión inicial.</li>
+              </ul>
+            </li>
+            <li><strong>Equipo de Intervención Rápida (RIT / RIC):</strong> Dotación dedicada exclusivamente a permanecer equipada y lista en el exterior para rescatar de inmediato a cualquier bombero atrapado, desorientado o herido en el interior.</li>
+            <li><strong>Establecimiento de Zonas de Control:</strong> Delimitación física con cintas de barricada en <em>Zona Caliente</em> (área de peligro activo, solo personal con EPP completo y SCBA), <em>Zona Tibia</em> (apoyo logístico, descontaminación y RIT) y <em>Zona Fría</em> (puesto de mando, prensa y público).</li>
+          </ul>
+        </div>
+
+        <div class="theory-block" id="m2-s6">
+          <h3>2.6 Seguridad en Emergencias Eléctricas y Peligros Estructurales Ocultos</h3>
+          <p>
+            Durante las operaciones de ataque interior, ventilación y revisión (overhaul), los bomberos enfrentan amenazas silenciosas que exigen vigilancia continua:
+          </p>
+          <ul>
+            <li><strong>Riesgo eléctrico:</strong> Los cables caídos deben considerarse energizados hasta que la compañía eléctrica confirme el corte. El agua de las mangueras y los charcos en el suelo conducen electricidad; por ello, el corte de suministro debe realizarse desde el interruptor principal externo o mediante personal técnico calificado, manteniendo distancia de seguridad respecto a transformadores y líneas aéreas.</li>
+            <li><strong>Colapso estructural:</strong> El calor intenso debilita cerchas metálicas (dilatación y pérdida de resistencia del acero a partir de ~538 °C), consume vigas de madera ligera y sobrecarga pisos con el peso del agua acumulada. Señales de alarma incluyen grietas en muros, pisos esponjosos, puertas encajadas y ruidos de crujidos o chasquidos.</li>
+            <li><strong>Riesgo toxicológico durante la revisión:</strong> Incluso después de extinguir las llamas visibles, las brasas liberan monóxido de carbono (CO), cianuro de hidrógeno (HCN) y compuestos orgánicos volátiles. El SCBA debe mantenerse puesto hasta que el monitoreo instrumental confirme atmósfera segura.</li>
+          </ul>
+        </div>
+
+        <!-- COMPROBACIÓN DE CONOCIMIENTO MÓDULO 2 -->
+        <div class="checkpoint-box" id="cp-mod2">
+          <h3>Comprobación de Conocimiento — Módulo 2</h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">Responda las 4 preguntas basadas en la seguridad operacional del Capítulo 1. Requiere al menos 3 aciertos (75%).</p>
+
+          <div class="question-card" data-q="m2q1" data-ans="a">
+            <p class="q-text">1. ¿A partir de qué nivel de ruido se exige obligatoriamente el uso de protección auditiva en vehículos y operaciones de bomberos?</p>
+            <label class="option-label"><input type="radio" name="m2q1" value="a"> Por encima de los 90 decibelios (dB).</label>
+            <label class="option-label"><input type="radio" name="m2q1" value="b"> Únicamente cuando supera los 130 decibelios (dB).</label>
+            <label class="option-label"><input type="radio" name="m2q1" value="c"> Solo durante prácticas de tiro o demolición.</label>
+            <div class="feedback-msg" id="fb-m2q1"></div>
+          </div>
+
+          <div class="question-card" data-q="m2q2" data-ans="b">
+            <p class="q-text">2. Si una autoescala aérea entra en contacto con cables eléctricos energizados y el operador debe evacuarla, ¿cuál es la acción correcta?</p>
+            <label class="option-label"><input type="radio" name="m2q2" value="a"> Descender lentamente sujetándose firme de ambos pasamanos metálicos.</label>
+            <label class="option-label"><input type="radio" name="m2q2" value="b"> Saltar fuera del vehículo sin tocar pasamanos ni hacer contacto simultáneo entre la unidad y el suelo.</label>
+            <label class="option-label"><input type="radio" name="m2q2" value="c"> Bajar un pie primero al suelo mientras mantiene una mano apoyada en la puerta.</label>
+            <div class="feedback-msg" id="fb-m2q2"></div>
+          </div>
+
+          <div class="question-card" data-q="m2q3" data-ans="c">
+            <p class="q-text">3. Según NFPA 1500, ¿cuál es la frecuencia mínima de entrenamiento para personal de incendios estructurales?</p>
+            <label class="option-label"><input type="radio" name="m2q3" value="a"> Una sesión trimestral y una anual.</label>
+            <label class="option-label"><input type="radio" name="m2q3" value="b"> Dos sesiones al año únicamente.</label>
+            <label class="option-label"><input type="radio" name="m2q3" value="c"> Mínimo un entrenamiento mensual y al menos dos sesiones anuales para nuevos procedimientos o equipos.</label>
+            <div class="feedback-msg" id="fb-m2q3"></div>
+          </div>
+
+          <div class="question-card" data-q="m2q4" data-ans="a">
+            <p class="q-text">4. ¿Qué medida de seguridad eléctrica es obligatoria en herramientas eléctricas portátiles que no poseen doble aislamiento?</p>
+            <label class="option-label"><input type="radio" name="m2q4" value="a"> Utilizar un enchufe de tres clavijas con conexión efectiva a tierra.</label>
+            <label class="option-label"><input type="radio" name="m2q4" value="b"> Envolver el mango con cinta aislante común y usar adaptador de dos clavijas.</label>
+            <label class="option-label"><input type="radio" name="m2q4" value="c"> Operarlas únicamente con generadores sin conexión a tierra.</label>
+            <div class="feedback-msg" id="fb-m2q4"></div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="evaluateCheckpoint('mod2')">Verificar Respuestas del Módulo 2</button>
+          <div id="result-mod2" style="margin-top:12px; font-weight:bold;"></div>
+        </div>
+
+        <div class="module-footer-nav">
+          <button type="button" class="btn btn-outline" onclick="goToView('view-mod1')">← Anterior: Módulo 1</button>
+          <button type="button" class="btn btn-success" id="next-mod2" onclick="goToView('view-mod3')" disabled>Siguiente: Módulo 3 →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MÓDULO 3: FÍSICA DEL FUEGO, TRANSFERENCIA Y TETRAEDRO (AMPLIADO 5X)   -->
+      <!-- ===================================================================== -->
+      <section id="view-mod3" class="view-section">
+        <span class="module-kicker">Módulo 3 de 4 • Capítulo 2 (Parte I)</span>
+        <h2 class="module-title">Ciencias Físicas Aplicadas, Transferencia de Calor, Tetraedro del Fuego y Combustibles</h2>
+
+        <div class="module-meta">
+          <span><strong>Fuente Técnica:</strong> 1 Comportamiento del fuego.pdf (Cap. 2)</span>
+          <span><strong>Tiempo estimado de lectura:</strong> 30 min</span>
+          <span><strong>Requisito:</strong> Lectura completa + Comprobación (mín. 75%)</span>
+        </div>
+
+        <div class="toc-box">
+          <h4>Contenido Detallado del Módulo 3</h4>
+          <ul>
+            <li><a href="#m3-s1">3.1 Naturaleza química del fuego y leyes físicas</a></li>
+            <li><a href="#m3-s2">3.2 Unidades de medición: Sistema Internacional vs. Anglosajón</a></li>
+            <li><a href="#m3-s3">3.3 Mecanismos de transferencia de calor</a></li>
+            <li><a href="#m3-s4">3.4 Del Triángulo al Tetraedro del Fuego</a></li>
+            <li><a href="#m3-s5">3.5 Física de los combustibles: sólidos, líquidos y gases</a></li>
+            <li><a href="#m3-s6">3.6 Fuentes de energía calórica y reacciones químicas</a></li>
+          </ul>
+        </div>
+
+        <div class="theory-block" id="m3-s1">
+          <h3>3.1 Naturaleza Química del Fuego y Leyes Físicas Fundamentales</h3>
+          <p>
+            Desde el punto de vista fisicoquímico, el <strong>fuego</strong> es una reacción química rápida y exotérmica de oxidación-reducción en cadena, acompañada por la evolución visible de luz (llamas o incandescencia) y liberación de energía térmica (calor) junto con diversos productos de combustión. Todo proceso de combustión implica un intercambio electrónico entre un <strong>agente reductor</strong> (el combustible, que cede electrones y se oxida) y un <strong>agente oxidante</strong> (habitualmente el oxígeno del aire, que acepta electrones y se reduce).
+          </p>
+          <p>
+            El comportamiento de la materia y la energía durante un incendio se rige por dos leyes fundamentales de conservación:
+          </p>
+          <ul>
+            <li><strong>Ley de Conservación de la Masa:</strong> La materia no se crea ni se destruye durante una reacción química, sino que se transforma. Cuando un tronco de madera arde, la masa total de los gases liberados, el vapor de agua, el humo y las cenizas residuales es exactamente igual a la masa original de la madera más el oxígeno consumido en la reacción.</li>
+            <li><strong>Ley de Conservación de la Energía:</strong> La energía no se crea ni se destruye, solo cambia de forma. La <em>energía química potencial</em> almacenada en los enlaces moleculares del combustible se convierte durante la combustión en <em>energía térmica</em> (calor) y <em>energía lumínica</em> (radiación visible).</li>
+          </ul>
+          <p>
+            Adicionalmente, el bombero debe distinguir entre <strong>reacciones exotérmicas</strong> (liberan calor hacia el entorno, como la combustión del metano o la oxidación rápida) y <strong>reacciones endotérmicas</strong> (absorben calor del entorno para producirse, como la vaporización del agua al absorber energía térmica para convertirse en vapor, principio base del enfriamiento).
+          </p>
+        </div>
+
+        <div class="theory-block" id="m3-s2">
+          <h3>3.2 Unidades de Medición: Sistema Internacional (SI) vs. Sistema Anglosajón</h3>
+          <p>
+            La literatura técnica contra incendios y las especificaciones de equipos emplean tanto el Sistema Internacional de Unidades (SI) como el Sistema Anglosajón (imperial/estadounidense). Dominar sus equivalencias es indispensable para interpretar tasas de liberación de calor (HRR), flujos térmicos y temperaturas críticas:
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Magnitud Física</th>
+                <th>Sistema Internacional (SI)</th>
+                <th>Sistema Anglosajón</th>
+                <th>Equivalencias y Puntos de Referencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Calor y Trabajo (Energía)</strong></td>
+                <td>Julio (J) / Kilojulio (kJ)</td>
+                <td>Pie-libra (ft·lb) / Unidad Térmica Británica (Btu) / Caloría</td>
+                <td><strong>1 caloría = 4,187 J</strong> (energía para elevar 1 g de agua en 1 °C).<br><strong>1 Btu = 1.055 J</strong> (energía para elevar 1 lb de agua en 1 °F).</td>
+              </tr>
+              <tr>
+                <td><strong>Potencia / Tasa de Liberación de Calor</strong></td>
+                <td>Vatio (W = 1 J/s) / Kilovatio (kW) / Megavatio (MW)</td>
+                <td>Caballos de fuerza (CV / HP) / Btu por segundo (Btu/s)</td>
+                <td>1 kW = 1.000 J/s ≈ 0,948 Btu/s. Un incendio desarrollado en habitación supera fácilmente los 10.000 kW (10 MW).</td>
+              </tr>
+              <tr>
+                <td><strong>Flujo de Calor (Irradiancia)</strong></td>
+                <td>Kilovatios por metro cuadrado (kW/m²)</td>
+                <td>Btu por pie cuadrado por segundo</td>
+                <td>Umbral típico de flujo radiante al nivel del suelo para desencadenar <em>flashover</em>: <strong>&gt; 20 kW/m²</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Temperatura</strong></td>
+                <td>Grados Celsius (°C) / Kelvin (K)</td>
+                <td>Grados Fahrenheit (°F) / Rankine (°R)</td>
+                <td>Congelación del agua: <strong>0 °C = 32 °F</strong>.<br>Temperatura ambiente: <strong>20 °C = 68 °F</strong>.<br>Ebullición del agua: <strong>100 °C = 212 °F</strong>.<br>Fórmulas: °C = (°F − 32) × 5/9 | °F = (°C × 9/5) + 32.</td>
+              </tr>
+              <tr>
+                <td><strong>Densidad y Gravedad Específica</strong></td>
+                <td>kg/m³ (Densidad absoluta)</td>
+                <td>lb/ft³ (Densidad absoluta)</td>
+                <td><strong>Gravedad específica (líquidos):</strong> Relación frente al agua (= 1). Si &lt; 1 flota (gasolina ≈ 0,72); si &gt; 1 se hunde.<br><strong>Densidad de vapor (gases):</strong> Relación frente al aire (= 1). Si &lt; 1 asciende (metano = 0,55); si &gt; 1 desciende y se acumula en zonas bajas (propano = 1,52).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theory-block" id="m3-s3">
+          <h3>3.3 Mecanismos de Transferencia de Calor</h3>
+          <p>
+            El calor fluye espontáneamente desde los cuerpos de mayor temperatura hacia los de menor temperatura hasta alcanzar equilibrio térmico. Cuanto mayor es la diferencia de temperatura entre dos cuerpos, mayor es la velocidad de transferencia. En un incendio operan tres mecanismos simultáneos:
+          </p>
+          <div class="grid-2">
+            <div class="mini-card">
+              <h5>1. Conducción</h5>
+              <p>Transferencia de calor por <strong>contacto directo punto a punto</strong> entre moléculas de un cuerpo o entre cuerpos en contacto físico (por ejemplo, una viga de acero atravesando un muro cortafuego y encendiendo madera en la habitación contigua). Es predominante en las etapas iniciales de propagación a través de sólidos y por contacto de gases calientes contra superficies. Los metales son excelentes conductores; el aire atrapado y la fibra de vidrio son buenos aislantes.</p>
+            </div>
+            <div class="mini-card">
+              <h5>2. Convección</h5>
+              <p>Transferencia de energía térmica mediante el <strong>movimiento circulatorio de fluidos (líquidos y gases calientes)</strong>. Al calentarse, los gases del penacho del incendio disminuyen su densidad y ascienden verticalmente, chocando contra el techo y extendiéndose lateralmente (corriente de techo o <em>ceiling jet</em>), precalentando combustibles distantes y propagando el fuego por huecos de escaleras y ascensores.</p>
+            </div>
+          </div>
+          <div class="mini-card" style="margin-top:14px;">
+            <h5>3. Radiación</h5>
+            <p>Transferencia de calor en forma de <strong>ondas electromagnéticas infrarrojas</strong> que viajan en línea recta a la velocidad de la luz y <strong>no requieren ningún medio material</strong> para propagarse (pueden atravesar el vacío o el aire sin calentar directamente el aire intermedio hasta incidir sobre una superficie sólida). La radiación es la <strong>causa principal de los incendios de exposición</strong> (propagación hacia edificios vecinos) y el mecanismo dominante que desencadena la combustión súbita generalizada (<em>flashover</em>) al irradiar energía hacia el mobiliario inferior.</p>
+          </div>
+        </div>
+
+        <div class="theory-block" id="m3-s4">
+          <h3>3.4 Del Triángulo al Tetraedro del Fuego</h3>
+          <p>
+            Tradicionalmente, la combustión latente (sin llama, como carbón incandescente) se explica mediante el <strong>Triángulo del Fuego</strong>: <em>Combustible + Oxígeno + Calor</em>. Sin embargo, para explicar la <strong>combustión con llama</strong>, la ciencia del fuego incorpora un cuarto elemento esencial formando el <strong>Tetraedro del Fuego</strong>:
+          </p>
+          <ol>
+            <li><strong>Agente Reductor (Combustible):</strong> Cualquier material capaz de oxidarse y liberar energía.</li>
+            <li><strong>Agente Oxidante (Oxígeno):</strong> En condiciones atmosféricas normales, el aire contiene aproximadamente un <strong>21% de oxígeno</strong>, 78% de nitrógeno y 1% de otros gases.
+              <ul>
+                <li>A temperatura ambiente (21 °C), la combustión con llama puede sostenerse hasta concentraciones cercanas al <strong>14% de O₂</strong>; por debajo de ese umbral suele cesar la llama aunque puede persistir combustión latente.</li>
+                <li>En compartimientos post-<em>flashover</em> con temperaturas extremadamente elevadas, se ha observado combustión con llama incluso con concentraciones de oxígeno inferiores al <strong>2%</strong> debido a la alta energía térmica disponible.</li>
+                <li>En <strong>atmósferas enriquecidas con oxígeno (&gt; 21%)</strong> (hospitales, talleres de oxicorte), los materiales arden con velocidad y violencia extraordinarias; incluso tejidos ignífugos como el Nomex® comienzan a arder cuando la concentración de oxígeno alcanza aproximadamente el <strong>31%</strong>.</li>
+              </ul>
+            </li>
+            <li><strong>Calor (Energía de Activación):</strong> Energía mínima necesaria para elevar el combustible hasta su temperatura de ignición y sostener la emisión de vapores.</li>
+            <li><strong>Reacción Química en Cadena Autoalimentada:</strong> Proceso cíclico en el cual los radicales libres inestables generados durante la combustión colisionan con nuevas moléculas de combustible y oxígeno, liberando calor suficiente para mantener la pirólisis o vaporización continua sin requerir una fuente externa de ignición.</li>
+          </ol>
+        </div>
+
+        <div class="theory-block" id="m3-s5">
+          <h3>3.5 Física de los Combustibles: Sólidos, Líquidos y Gases</h3>
+          <p>
+            Con excepción de ciertos metales y carbones puros que arden directamente en estado sólido por incandescencia superficial, <strong>la combustión con llama ocurre siempre en fase gaseosa</strong>. Por ello, los sólidos y los líquidos deben transformarse previamente en gas antes de encenderse:
+          </p>
+          <ul>
+            <li><strong>Combustibles Sólidos (Pirólisis):</strong> La <em>pirólisis</em> es la descomposición química irreversible de una sustancia sólida mediante la acción del calor, generando gases inflamables, alquitranes y carbón residual. Factores críticos en sólidos:
+              <ul>
+                <li><em>Coeficiente superficie-masa:</em> Cuanto mayor es la superficie expuesta en relación con su masa (por ejemplo, virutas de madera o polvo fino frente a un tronco grueso), más rápida es la transferencia de calor y más veloz la pirólisis y la ignición.</li>
+                <li><em>Posición espacial:</em> Un combustible sólido orientado <strong>verticalmente</strong> propaga las llamas con mucha mayor rapidez que uno colocado horizontalmente, debido a que las llamas y los gases convectivos ascendentes precalientan directamente el material situado por encima.</li>
+              </ul>
+            </li>
+            <li><strong>Combustibles Líquidos (Vaporización):</strong> La <em>vaporización</em> es el cambio físico de estado líquido a vapor provocado por el calor. Se caracteriza por parámetros normativos clave:
+              <ul>
+                <li><em>Punto de inflamación (Flash Point):</em> Temperatura mínima a la cual un líquido emite suficientes vapores para formar una mezcla inflamable con el aire cerca de su superficie, produciendo un destello momentáneo ante una fuente de ignición sin sostener la combustión continua. Clasifica los líquidos en <strong>inflamables</strong> (punto de inflamación &lt; 37,8 °C / 100 °F, como la gasolina) y <strong>combustibles</strong> (punto de inflamación ≥ 37,8 °C, como el diésel o queroseno).</li>
+                <li><em>Punto de combustión (Fire Point):</em> Temperatura ligeramente superior al punto de inflamación en la que la generación de vapores es suficiente para sostener la llama continua tras retirar la fuente de ignición.</li>
+                <li><em>Coeficiente superficie-volumen y solubilidad:</em> Un derrame extendido vaporiza mucho más rápido que el mismo volumen en un recipiente estrecho. Además, debe distinguirse entre hidrocarburos insolubles en agua (no polares) y <strong>solventes polares</strong> (alcoholes, acetona, ésteres), los cuales se mezclan con el agua y destruyen las espumas convencionales si no se emplean espumas resistentes al alcohol (AR-AFFF).</li>
+              </ul>
+            </li>
+            <li><strong>Combustibles Gaseosos y Rango de Inflamabilidad:</strong> Los gases ya se encuentran en estado apto para arder, pero solo entran en combustión si su proporción volumétrica con el aire se sitúa entre dos límites (referenciados en la Tabla 2.4 / NFPA 325):
+              <ul>
+                <li><em>Límite Inferior de Inflamabilidad (LII / LEL):</em> Concentración mínima de gas o vapor en el aire por debajo de la cual la mezcla es demasiado "pobre" en combustible para arder.</li>
+                <li><em>Límite Superior de Inflamabilidad (LIS / UEL):</em> Concentración máxima de gas o vapor en el aire por encima de la cual la mezcla es demasiado "rica" (falta oxígeno) para arder.</li>
+                <li><em>Rango de Inflamabilidad:</em> Intervalo comprendido entre el LII y el LIS (por ejemplo, gas natural/metano: 5% a 15%; propano: 2,1% a 9,5%; monóxido de carbono: 12,5% a 74%; acetileno: 2,5% a 100%).</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="theory-block" id="m3-s6">
+          <h3>3.6 Fuentes de Energía Calórica y Reacciones Químicas</h3>
+          <p>
+            El calor necesario para iniciar la combustión proviene de cuatro fuentes principales:
+          </p>
+          <ol>
+            <li><strong>Energía Calórica Química:</strong> Generada por reacciones de oxidación. Incluye el <em>calor de combustión</em>, el <em>calor de descomposición</em>, el <em>calor de disolución</em> (como ácido sulfúrico en agua) y el <strong>calentamiento espontáneo (autoinflamación)</strong>, que ocurre cuando un material (como trapos impregnados con aceite de linaza o pilas de carbón/heno húmedo) se oxida lentamente en un espacio mal ventilado donde el calor se acumula más rápido de lo que se disipa hasta alcanzar su temperatura de autoignición.</li>
+            <li><strong>Energía Calórica Eléctrica:</strong> Producida por el flujo de electrones a través de un conductor o espacio: calentamiento por resistencia (sobrecargas de circuitos), sobrecorriente, formación de arcos eléctricos (chispas entre contactos), electricidad estática (fricción de fluidos o bandas) y descargas atmosféricas (rayos).</li>
+            <li><strong>Energía Calórica Mecánica:</strong> Originada por la conversión de energía cinética en calor mediante dos vías: <strong>fricción</strong> (cojinetes sin lubricación, correas patinando, taladros) y <strong>compresión de gases</strong> (al comprimir un gas aumenta su temperatura, principio utilizado en motores diésel y que exige abrir lentamente las válvulas de cilindros de alta presión).</li>
+            <li><strong>Energía Calórica Nuclear:</strong> Liberada por fisión (división de núcleos atómicos pesados) o fusión nuclear.</li>
+          </ol>
+        </div>
+
+        <!-- COMPROBACIÓN DE CONOCIMIENTO MÓDULO 3 -->
+        <div class="checkpoint-box" id="cp-mod3">
+          <h3>Comprobación de Conocimiento — Módulo 3</h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">Responda las 4 preguntas basadas en ciencias físicas y tetraedro del fuego (Capítulo 2). Requiere al menos 3 aciertos (75%).</p>
+
+          <div class="question-card" data-q="m3q1" data-ans="c">
+            <p class="q-text">1. ¿Cuál mecanismo de transferencia de calor viaja mediante ondas electromagnéticas sin requerir medio material, siendo la causa principal de incendios de exposición y del flashover?</p>
+            <label class="option-label"><input type="radio" name="m3q1" value="a"> Conducción molecular directa.</label>
+            <label class="option-label"><input type="radio" name="m3q1" value="b"> Convección ascendente de humo.</label>
+            <label class="option-label"><input type="radio" name="m3q1" value="c"> Radiación térmica.</label>
+            <div class="feedback-msg" id="fb-m3q1"></div>
+          </div>
+
+          <div class="question-card" data-q="m3q2" data-ans="a">
+            <p class="q-text">2. ¿Cómo se denomina la descomposición química irreversible de un combustible sólido mediante la acción del calor para liberar gases inflamables?</p>
+            <label class="option-label"><input type="radio" name="m3q2" value="a"> Pirólisis.</label>
+            <label class="option-label"><input type="radio" name="m3q2" value="b"> Sublimación inversa.</label>
+            <label class="option-label"><input type="radio" name="m3q2" value="c"> Dilución oxidante.</label>
+            <div class="feedback-msg" id="fb-m3q2"></div>
+          </div>
+
+          <div class="question-card" data-q="m3q3" data-ans="b">
+            <p class="q-text">3. Si un gas tiene una densidad de vapor relativa de 1,52 (aire = 1), ¿cómo se comportará al fugarse en un recinto cerrado?</p>
+            <label class="option-label"><input type="radio" name="m3q3" value="a"> Ascenderá rápidamente hacia el techo y se disipará por ventilación superior.</label>
+            <label class="option-label"><input type="radio" name="m3q3" value="b"> Descenderá y se acumulará a nivel del suelo, sótanos o zanjas por ser más pesado que el aire.</label>
+            <label class="option-label"><input type="radio" name="m3q3" value="c"> Permanecerá flotando únicamente a media altura sin desplazarse.</label>
+            <div class="feedback-msg" id="fb-m3q3"></div>
+          </div>
+
+          <div class="question-card" data-q="m3q4" data-ans="b">
+            <p class="q-text">4. ¿Qué ocurre con el tejido ignífugo Nomex® en una atmósfera enriquecida con oxígeno?</p>
+            <label class="option-label"><input type="radio" name="m3q4" value="a"> Se vuelve completamente incombustible a cualquier concentración de oxígeno.</label>
+            <label class="option-label"><input type="radio" name="m3q4" value="b"> Comienza a arder cuando la concentración de oxígeno alcanza aproximadamente el 31%.</label>
+            <label class="option-label"><input type="radio" name="m3q4" value="c"> Se disuelve espontáneamente al superar el 22% de oxígeno.</label>
+            <div class="feedback-msg" id="fb-m3q4"></div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="evaluateCheckpoint('mod3')">Verificar Respuestas del Módulo 3</button>
+          <div id="result-mod3" style="margin-top:12px; font-weight:bold;"></div>
+        </div>
+
+        <div class="module-footer-nav">
+          <button type="button" class="btn btn-outline" onclick="goToView('view-mod2')">← Anterior: Módulo 2</button>
+          <button type="button" class="btn btn-success" id="next-mod3" onclick="goToView('view-mod4')" disabled>Siguiente: Módulo 4 →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MÓDULO 4: DESARROLLO EN COMPARTIMIENTOS, FENÓMENOS Y EXTINCIÓN (5X)   -->
+      <!-- ===================================================================== -->
+      <section id="view-mod4" class="view-section">
+        <span class="module-kicker">Módulo 4 de 4 • Capítulo 2 (Parte II)</span>
+        <h2 class="module-title">Desarrollo del Fuego en Compartimientos, Fenómenos Extremos, Toxicología, Extinción y Clases de Fuego</h2>
+
+        <div class="module-meta">
+          <span><strong>Fuente Técnica:</strong> 1 Comportamiento del fuego.pdf (Cap. 2)</span>
+          <span><strong>Tiempo estimado de lectura:</strong> 30 min</span>
+          <span><strong>Requisito:</strong> Lectura completa + Comprobación (mín. 75%)</span>
+        </div>
+
+        <div class="toc-box">
+          <h4>Contenido Detallado del Módulo 4</h4>
+          <ul>
+            <li><a href="#m4-s1">4.1 Fases del desarrollo del fuego en compartimientos</a></li>
+            <li><a href="#m4-s2">4.2 Fenómenos críticos: Flameover, Flashover y Backdraft</a></li>
+            <li><a href="#m4-s3">4.3 Estratificación térmica y efecto de aplicación de agua</a></li>
+            <li><a href="#m4-s4">4.4 Productos de la combustión y toxicología del humo</a></li>
+            <li><a href="#m4-s5">4.5 Teoría y métodos científicos de extinción</a></li>
+            <li><a href="#m4-s6">4.6 Clasificación de los incendios (Clases A, B, C y D)</a></li>
+          </ul>
+        </div>
+
+        <div class="theory-block" id="m4-s1">
+          <h3>4.1 Fases del Desarrollo del Fuego en Compartimientos</h3>
+          <p>
+            A diferencia de un incendio al aire libre (donde el suministro de aire es prácticamente ilimitado y la propagación depende casi exclusivamente del combustible y el viento), un incendio dentro de un recinto cerrado (compartimiento) está condicionado por la geometría de las paredes, la altura del techo, el aislamiento térmico y las aberturas de ventilación (puertas y ventanas). Su evolución atraviesa cinco etapas definidas:
+          </p>
+          <ol>
+            <li><strong>Ignición (Etapa Incipiente):</strong> Momento en que los cuatro elementos del tetraedro coinciden y comienza la combustión sostenida en un punto focal. El calor liberado es bajo, el penacho de humo es localizado y la temperatura ambiente del recinto apenas varía.</li>
+            <li><strong>Crecimiento:</strong> El incendio se expande involucrando combustibles adyacentes. En esta fase el fuego está <strong>controlado por el combustible</strong> (hay oxígeno suficiente en el recinto). Un factor geométrico determinante es la <strong>ubicación del foco de fuego</strong>:
+              <ul>
+                <li><em>En el centro de la habitación:</em> El penacho aspira aire frío desde los 360° de su perímetro, lo que enfría relativamente los gases ascendentes.</li>
+                <li><em>Junto a una pared:</em> Se restringe el arrastre de aire frío en 180°, aumentando la altura de la llama y la temperatura del penacho.</li>
+                <li><em>En una esquina:</em> El arrastre de aire frío queda limitado a solo 90°, concentrando el calor contra las dos paredes adyacentes y acelerando drásticamente la llegada de llamas al techo y el tiempo hacia el <em>flashover</em>.</li>
+              </ul>
+            </li>
+            <li><strong>Combustión Súbita Generalizada (Flashover):</strong> Transición rápida desde un incendio localizado en crecimiento hacia la combustión simultánea de prácticamente todas las superficies combustibles expuestas dentro del compartimiento.</li>
+            <li><strong>Desarrollo Completo (Etapa de Libre Combustión):</strong> Todos los materiales combustibles del recinto están ardiendo. La tasa de liberación de calor alcanza su máximo (frecuentemente <strong>10.000 kW o superior</strong>) y la combustión suele volverse <strong>controlada por la ventilación</strong>, proyectando llamas por puertas y ventanas hacia el exterior en busca de oxígeno.</li>
+            <li><strong>Disminución (Decaimiento):</strong> A medida que se consume el combustible disponible o se agota el oxígeno por cierre hermético, la tasa de liberación de calor desciende y el fuego vuelve a estar controlado por el combustible residual o entra en fase latente con brasas de altísima temperatura.</li>
+          </ol>
+        </div>
+
+        <div class="theory-block" id="m4-s2">
+          <h3>4.2 Fenómenos Críticos: Flameover (Rollover), Flashover y Backdraft</h3>
+          <p>
+            Reconocer los indicadores visuales y térmicos de estos tres fenómenos salva la vida de los equipos de ataque interior:
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Parámetro Comparativo</th>
+                <th>Flameover / Rollover</th>
+                <th>Flashover (Combustión Súbita Generalizada)</th>
+                <th>Backdraft (Explosión de Humo)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Definición Física</strong></td>
+                <td>Ignición de los gases inflamables acumulados en la capa superior del techo sin que aún ardan los objetos inferiores.</td>
+                <td>Transición térmica radiante en la que todas las superficies combustibles del recinto alcanzan su temperatura de ignición casi al mismo tiempo.</td>
+                <td>Combustión explosiva súbita provocada al introducir oxígeno fresco en un recinto cerrado lleno de gases pirolíticos calientes por encima de su punto de ignición.</td>
+              </tr>
+              <tr>
+                <td><strong>Condición de Ventilación / O₂</strong></td>
+                <td>Suficiente oxígeno en la zona intermedia para encender la capa rica de gases del techo.</td>
+                <td>Ventilación suficiente durante el crecimiento; radiación al suelo <strong>&gt; 20 kW/m²</strong> y temperatura en techo de <strong>483 °C a 649 °C</strong> (900 °F a 1.200 °F; ignición del CO a 609 °C / 1.128 °F).</td>
+                <td>Compartimiento hermético con <strong>muy bajo oxígeno (&lt; 14%)</strong>, altísimo calor acumulado y concentración de gases por encima del LIS (mezcla rica).</td>
+              </tr>
+              <tr>
+                <td><strong>Indicadores de Alerta</strong></td>
+                <td>Lenguas de fuego intermitentes rodando por el plano del techo por delante de los bomberos ("ángeles de fuego").</td>
+                <td><em>Rollover</em> continuo, descenso rápido del plano neutro de humo, calor radiante intenso que obliga a agacharse, pirólisis visible en muebles inferiores.</td>
+                <td>Humo denso amarillo-grisáceo bajo presión saliendo a bocanadas ("respiración"), cristales ennegrecidos y calientes vibrando, ausencia de llamas visibles, silbido de succión de aire al abrir rendijas.</td>
+              </tr>
+              <tr>
+                <td><strong>Acción Táctica</strong></td>
+                <td>Enfriar inmediatamente la capa de gases superiores con pulsos cortos de agua pulverizada hacia el techo antes de avanzar.</td>
+                <td>Evacuación inmediata si no se puede enfriar la capa térmica desde posición protegida; ningún EPP estructural soporta un <em>flashover</em> pleno.</td>
+                <td><strong>Ventilación vertical en el punto más alto del techo</strong> antes de abrir puertas de acceso horizontal, permitiendo evacuar gases calientes sin introducir aire por debajo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="theory-block" id="m4-s3">
+          <h3>4.3 Estratificación Térmica y Efecto de la Aplicación Incorrecta de Agua</h3>
+          <p>
+            En un compartimiento incendiado sin corrientes de aire perturbadoras, los gases se organizan por densidad y temperatura en una <strong>estratificación o equilibrio térmico</strong>:
+          </p>
+          <ul>
+            <li><strong>Capa superior caliente:</strong> Gases de combustión, vapor de agua y humo denso a temperaturas extremadamente altas acumulados bajo el techo.</li>
+            <li><strong>Plano neutro:</strong> Interfaz horizontal que separa la capa superior de humo caliente de la capa inferior más fría y limpia. La altura del plano neutro indica el grado de ventilación y peligrosidad del incendio.</li>
+            <li><strong>Capa inferior más fría:</strong> Aire fresco que ingresa por la parte baja de las aberturas para alimentar la base del fuego, proporcionando visibilidad y temperaturas tolerables para el desplazamiento agachado de los bomberos.</li>
+          </ul>
+          <div class="callout warning">
+            <span class="callout-title">Riesgo Operativo: Destrucción del Equilibrio Térmico</span>
+            Si un equipo de ataque dirige un chorro de agua en cono abierto (neblina) de forma continua hacia el techo en un recinto sin ventilación adecuada, el agua se vaporiza masivamente (expandiéndose ~1.700 veces su volumen) y arrastra los gases calientes superiores hacia el suelo, <strong>destruyendo la estratificación térmica</strong>. Esto provoca caída brusca de visibilidad y quemaduras por vapor de agua sobrecalentado en los bomberos situados en el piso.
+          </div>
+        </div>
+
+        <div class="theory-block" id="m4-s4">
+          <h3>4.4 Productos de la Combustión y Toxicología del Humo</h3>
+          <p>
+            Todo incendio genera cuatro categorías principales de productos: <strong>calor, luz, humo y gases del fuego</strong>. Contrario a la creencia popular, <strong>el humo y los gases tóxicos causan la gran mayoría de las muertes en incendios</strong> (superando ampliamente las quemaduras directas):
+          </p>
+          <ul>
+            <li><strong>Humo:</strong> Suspensión aerotransportada de partículas sólidas carbonosas (hollín), gotículas líquidas condensadas (alquitranes y aceites pirolíticos) y gases tóxicos. Es combustible por sí mismo cuando alcanza temperatura y concentración adecuadas.</li>
+            <li><strong>Gases Narcóticos (Asfixiantes Químicos y Simples):</strong> Actúan sobre el sistema nervioso central y el transporte celular de oxígeno, provocando desorientación, pérdida de consciencia y muerte rápida:
+              <ul>
+                <li><em>Monóxido de Carbono (CO):</em> Gas incoloro, inodoro e inflamable producido en toda combustión incompleta. Posee una afinidad por la hemoglobina de la sangre más de 200 veces superior a la del oxígeno, formando carboxihemoglobina e impidiendo la oxigenación tisular.</li>
+                <li><em>Cianuro de Hidrógeno (HCN):</em> Gas altamente letal (con ligero olor a almendras amargas que muchos no detectan) liberado al arder materiales sintéticos con nitrógeno como poliuretano, nailon, lana y seda. Bloquea la respiración celular a nivel mitocondrial.</li>
+                <li><em>Dióxido de Carbono (CO₂):</em> Asfixiante simple que desplaza el oxígeno y estimula el centro respiratorio, aumentando la frecuencia ventilatoria y acelerando la inhalación de CO y HCN.</li>
+              </ul>
+            </li>
+            <li><strong>Gases Irritantes y Corrosivos:</strong> Cloruro de hidrógeno (HCl, derivado del PVC), fosgeno, acroleína, óxidos de nitrógeno y dióxido de azufre. Producen edema pulmonar agudo, broncoespasmo y daño ocular severo.</li>
+          </ul>
+        </div>
+
+        <div class="theory-block" id="m4-s5">
+          <h3>4.5 Teoría y Métodos Científicos de Extinción</h3>
+          <p>
+            Extinguir un incendio consiste en interrumpir uno o más de los cuatro componentes del Tetraedro del Fuego mediante cuatro principios físicos y químicos:
+          </p>
+          <div class="grid-2">
+            <div class="mini-card">
+              <h5>1. Enfriamiento (Reducción de Temperatura)</h5>
+              <p>Absorber calor del combustible más rápido de lo que la combustión lo genera, haciendo descender su temperatura por debajo del punto de pirólisis o vaporización. El <strong>agua</strong> es el agente refrigerante por excelencia debido a su elevado calor específico (4,187 J/g·°C) y su altísimo calor latente de vaporización (2.260 kJ/kg).</p>
+            </div>
+            <div class="mini-card">
+              <h5>2. Eliminación del Combustible</h5>
+              <p>Retirar el material que arde o interrumpir su suministro: cerrar válvulas de gas o tuberías de líquidos inflamables, trasvasar contenido de tanques, abrir cortafuegos en vegetación o separar pilas de sólidos combustibles.</p>
+            </div>
+            <div class="mini-card">
+              <h5>3. Dilución o Sofocación de Oxígeno</h5>
+              <p>Reducir la concentración de oxígeno por debajo del umbral necesario para sostener la llama (~14%) o aislar físicamente el combustible del aire. Se logra mediante inundación con gases inertes (CO₂, nitrógeno), cobertura con mantas ignífugas o aplicación de capas de espuma mecánica.</p>
+            </div>
+            <div class="mini-card">
+              <h5>4. Inhibición de la Reacción Química en Cadena</h5>
+              <p>Capturar y neutralizar químicamente los radicales libres activos (H• y OH•) en la zona de llama antes de que propaguen la reacción. Es el mecanismo primario de los <strong>polvos químicos secos</strong> (bicarbonato de sodio, bicarbonato de potasio, fosfato monoamónico) y los agentes limpios halogenados.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="theory-block" id="m4-s6">
+          <h3>4.6 Clasificación de los Incendios (Clases A, B, C y D)</h3>
+          <p>
+            Seleccionar el agente extintor correcto depende de la naturaleza física y química del combustible involucrado, según la clasificación estándar descrita en el manual:
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Clase</th>
+                <th>Materiales Combustibles Involucrados</th>
+                <th>Agentes y Procedimientos de Extinción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Clase A</strong></td>
+                <td>Materiales sólidos ordinarios que dejan brasas al arder: <strong>madera, ropa, papel, goma y muchos plásticos</strong>.</td>
+                <td>Enfriamiento con <strong>agua</strong> (chorro directo o pulverizado), espumas Clase A o polvo químico seco multipropósito (ABC). Requiere remoción y enfriamiento profundo para evitar reignición de brasas.</td>
+              </tr>
+              <tr>
+                <td><strong>Clase B</strong></td>
+                <td><strong>Líquidos inflamables y combustibles, grasas y gases</strong> (gasolina, aceites, pinturas, alcoholes, propano, metano).</td>
+                <td>Sofocación e inhibición química: <strong>espumas</strong> (AFFF para hidrocarburos; AR-AFFF para solventes polares), CO₂, polvos químicos secos (BC/ABC). En fugas de gas, <em>no extinguir la llama hasta poder cerrar la válvula</em>.</td>
+              </tr>
+              <tr>
+                <td><strong>Clase C</strong></td>
+                <td><strong>Equipos e instalaciones eléctricas energizadas</strong> (motores, transformadores, tableros, electrodomésticos conectados).</td>
+                <td>Agentes no conductores de la electricidad: <strong>CO₂, polvo químico seco o agentes limpios</strong>. Prioridad táctica: <strong>desenergizar el suministro eléctrico</strong> (especialmente en alto voltaje), tras lo cual el fuego pasa a tratarse como Clase A o B.</td>
+              </tr>
+              <tr>
+                <td><strong>Clase D</strong></td>
+                <td><strong>Metales combustibles</strong>: aluminio, magnesio, titanio, circonio, sodio, potasio, litio, calcio y cinc (en polvo, virutas o fundidos).</td>
+                <td><strong>PROHIBIDO USAR AGUA O CO₂</strong> (reaccionan violentamente liberando hidrógeno explosivo). Consultar las hojas <strong>MSDS</strong> o la guía <strong>NAERG</strong> y aplicar <strong>polvos secos especiales Clase D</strong> (cloruro de sodio, grafito, cobre) en capas gruesas para sofocar y absorber calor.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- COMPROBACIÓN DE CONOCIMIENTO MÓDULO 4 -->
+        <div class="checkpoint-box" id="cp-mod4">
+          <h3>Comprobación de Conocimiento — Módulo 4</h3>
+          <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">Responda las 4 preguntas basadas en dinámica de incendios, toxicología y extinción (Capítulo 2). Requiere al menos 3 aciertos (75%).</p>
+
+          <div class="question-card" data-q="m4q1" data-ans="b">
+            <p class="q-text">1. ¿Qué flujo de calor radiante al nivel del suelo y rango aproximado de temperatura en el techo caracterizan la transición hacia el flashover?</p>
+            <label class="option-label"><input type="radio" name="m4q1" value="a"> Flujo de 2 kW/m² y temperatura de 100 °C (212 °F).</label>
+            <label class="option-label"><input type="radio" name="m4q1" value="b"> Flujo radiante habitualmente &gt; 20 kW/m² y temperaturas aproximadas de 483 °C a 649 °C (900 °F a 1.200 °F).</label>
+            <label class="option-label"><input type="radio" name="m4q1" value="c"> Flujo de 5 kW/m² y temperatura inferior a 250 °C.</label>
+            <div class="feedback-msg" id="fb-m4q1"></div>
+          </div>
+
+          <div class="question-card" data-q="m4q2" data-ans="a">
+            <p class="q-text">2. ¿Cuál es la acción táctica recomendada para mitigar el riesgo de explosión de humo (backdraft) en una estructura cerrada con gases calientes acumulados?</p>
+            <label class="option-label"><input type="radio" name="m4q2" value="a"> Realizar ventilación vertical en el punto más alto del techo antes de abrir accesos horizontales inferiores.</label>
+            <label class="option-label"><input type="radio" name="m4q2" value="b"> Abrir de par en par todas las puertas del primer piso sin ventilar el techo.</label>
+            <label class="option-label"><input type="radio" name="m4q2" value="c"> Romper todas las ventanas bajas simultáneamente mientras un equipo espera frente a la puerta.</label>
+            <div class="feedback-msg" id="fb-m4q2"></div>
+          </div>
+
+          <div class="question-card" data-q="m4q3" data-ans="c">
+            <p class="q-text">3. ¿Qué gas narcótico altamente tóxico se libera frecuentemente al arder materiales sintéticos nitrogenados como poliuretano, nailon o lana?</p>
+            <label class="option-label"><input type="radio" name="m4q3" value="a"> Nitrógeno atmosférico puro (N₂).</label>
+            <label class="option-label"><input type="radio" name="m4q3" value="b"> Helio (He).</label>
+            <label class="option-label"><input type="radio" name="m4q3" value="c"> Cianuro de hidrógeno (HCN).</label>
+            <div class="feedback-msg" id="fb-m4q3"></div>
+          </div>
+
+          <div class="question-card" data-q="m4q4" data-ans="b">
+            <p class="q-text">4. Ante un incendio Clase D que involucra magnesio, titanio o sodio, ¿qué procedimiento corresponde aplicar?</p>
+            <label class="option-label"><input type="radio" name="m4q4" value="a"> Aplicar chorro directo de agua abundante o extintores de CO₂.</label>
+            <label class="option-label"><input type="radio" name="m4q4" value="b"> Consultar las hojas MSDS o guía NAERG y emplear agentes en polvo seco especiales Clase D, evitando el agua.</label>
+            <label class="option-label"><input type="radio" name="m4q4" value="c"> Usar espuma convencional Clase A a alta presión.</label>
+            <div class="feedback-msg" id="fb-m4q4"></div>
+          </div>
+
+          <button type="button" class="btn btn-primary" onclick="evaluateCheckpoint('mod4')">Verificar Respuestas del Módulo 4</button>
+          <div id="result-mod4" style="margin-top:12px; font-weight:bold;"></div>
+        </div>
+
+        <div class="module-footer-nav">
+          <button type="button" class="btn btn-outline" onclick="goToView('view-mod3')">← Anterior: Módulo 3</button>
+          <button type="button" class="btn btn-success" id="next-mod4" onclick="goToView('view-exam')" disabled>Ir a Evaluación Final →</button>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- EVALUACIÓN FINAL CERTIFICADA Y SINCRONIZACIÓN GOOGLE SHEETS           -->
+      <!-- ===================================================================== -->
+      <section id="view-exam" class="view-section">
+        <span class="module-kicker">Evaluación Sumativa • Banco Aleatorio</span>
+        <h2 class="module-title">Evaluación Final Integradora: Comportamiento del Fuego</h2>
+
+        <div class="callout">
+          <span class="callout-title">Instrucciones de Evaluación y Registro</span>
+          Esta evaluación consta de <strong>12 preguntas seleccionadas aleatoriamente</strong> del banco teórico de los Módulos 1 al 4 (basado íntegramente en <em>1 Comportamiento del fuego.pdf</em>). Calificación mínima aprobatoria: <strong>75% (9/12 aciertos)</strong>. Al finalizar, los resultados se enviarán automáticamente a Google Sheets mediante el enlace configurado en el panel del instructor.
+        </div>
+
+        <div id="examContainer"></div>
+
+        <div style="margin-top:20px; display:flex; flex-wrap:wrap; gap:12px;">
+          <button type="button" class="btn btn-primary" id="btnSubmitExam" onclick="submitFinalExam()">Finalizar y Calificar Evaluación</button>
+          <button type="button" class="btn btn-outline" id="btnRetakeExam" style="display:none;" onclick="renderFinalExam()">Generar Nuevo Intento Aleatorio</button>
+        </div>
+
+        <div id="examResultBox" style="display:none; margin-top:22px; padding:20px; border-radius:10px; border:2px solid var(--secondary); background:#f8fafc;">
+          <h3 id="examScoreTitle" style="margin-bottom:8px;"></h3>
+          <p id="examScoreDetails" style="margin-bottom:12px;"></p>
+          <div id="sheetsSyncStatus" style="font-size:0.9rem; padding:10px; border-radius:6px; background:#fff; border:1px solid var(--border);"></div>
+        </div>
+
+        <div class="module-footer-nav">
+          <button type="button" class="btn btn-outline" onclick="goToView('view-mod4')">← Anterior: Módulo 4</button>
+          <button type="button" class="btn btn-secondary" onclick="goToView('view-login')">Volver a Panel de Sesión</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DE CONFIGURACIÓN DEL INSTRUCTOR CON PROTECCIÓN POR CLAVE -->
+  <div class="modal-backdrop" id="configModal">
+    <div class="modal-card">
+      <h3>Panel de Configuración del Instructor</h3>
+
+      <!-- Paso 1: Bloqueo de acceso por clave del instructor -->
+      <div id="instructorAuthGate">
+        <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+          Ingrese la clave de acceso del instructor para desbloquear los parámetros de evaluación, cantidad de preguntas aleatorias y sincronización con Google Sheets.
+        </p>
+        <div class="form-group">
+          <label for="inpInstructorPass">Clave de Acceso del Instructor</label>
+          <input type="password" id="inpInstructorPass" placeholder="Ingrese su clave..." autocomplete="off" />
+        </div>
+        <div id="authErrorMsg" style="font-size:0.84rem; color:var(--danger); margin-bottom:12px; min-height:20px;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-outline" onclick="closeConfigModal()">Cancelar</button>
+          <button type="button" class="btn btn-primary" onclick="verifyInstructorAccess()">Desbloquear Panel</button>
+        </div>
+      </div>
+
+      <!-- Paso 2: Panel completo desbloqueado -->
+      <div id="instructorConfigBody" style="display:none; max-height:76vh; overflow-y:auto; padding-right:4px;">
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Las variables por defecto están guardadas directamente en el código fuente (<code>DEFAULT_INSTRUCTOR_CONFIG</code>) y se sincronizan con la configuración local del navegador.
+        </p>
+
+        <div class="form-group">
+          <label for="cfgScriptUrl">URL Web App Google Apps Script (/exec)</label>
+          <input type="url" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/TU_ID_DE_IMPLEMENTACION/exec" />
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="cfgPassScore">Porcentaje Mínimo Aprobatorio (%)</label>
+            <input type="number" id="cfgPassScore" min="50" max="100" value="75" />
+          </div>
+
+          <div class="form-group">
+            <label for="cfgCheckpointCount">Preguntas por Comprobación de Módulo</label>
+            <input type="number" id="cfgCheckpointCount" min="1" max="10" value="4" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="cfgExamCount">Preguntas Aleatorias en Evaluación Final</label>
+            <input type="number" id="cfgExamCount" min="1" max="30" value="12" />
+          </div>
+
+          <div class="form-group">
+            <label for="cfgShuffleOptions">Aleatoriedad de Preguntas y Opciones</label>
+            <select id="cfgShuffleOptions">
+              <option value="questions_only">Preguntas aleatorias por intento (orden de opciones original)</option>
+              <option value="questions_and_options">Preguntas y opciones aleatorias en cada intento</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin:14px 0; padding:12px; background:#f8fafc; border:1px solid var(--border); border-radius:8px;">
+          <label style="display:block; font-weight:bold; margin-bottom:6px; font-size:0.88rem; color:var(--secondary);">
+            Cambio Manual de Clave del Instructor
+          </label>
+          <div class="grid-2" style="margin-bottom:0;">
+            <div class="form-group" style="margin-bottom:6px;">
+              <label for="cfgNewPass" style="font-size:0.82rem;">Nueva Clave</label>
+              <input type="password" id="cfgNewPass" placeholder="Dejar vacío para mantener clave actual" autocomplete="new-password" />
+            </div>
+            <div class="form-group" style="margin-bottom:6px;">
+              <label for="cfgConfirmPass" style="font-size:0.82rem;">Confirmar Nueva Clave</label>
+              <input type="password" id="cfgConfirmPass" placeholder="Repetir nueva clave" autocomplete="new-password" />
+            </div>
+          </div>
+          <div id="passChangeStatus" style="font-size:0.8rem; color:var(--info);"></div>
+        </div>
+
+        <div id="pingResultMsg" style="font-size:0.84rem; margin-bottom:12px; color:var(--info);"></div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; margin-top:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="testAppsScriptConnection()">Probar Conexión (?ping=1)</button>
+            <button type="button" class="btn btn-outline" onclick="restoreDefaultConfig()">Restaurar Valores del Código</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeConfigModal()">Cerrar</button>
+            <button type="button" class="btn btn-primary" onclick="saveInstructorConfig()">Guardar Cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       VARIABLES GUARDADAS EN EL CÓDIGO (INSTRUCTOR, PREGUNTAS Y ALEATORIEDAD)
+       Modifique DEFAULT_INSTRUCTOR_CONFIG directamente aquí si desea fijar
+       valores predeterminados en el código fuente antes de subir a GitHub.
+       Ejemplo:
+       scriptUrl: "https://script.google.com/macros/s/TU_ID_DE_IMPLEMENTACION/exec"
+       ========================================================================= */
+    const DEFAULT_INSTRUCTOR_CONFIG = {
+      instructorPasscode: "FUEGO2026", // Clave inicial del instructor (cambiable manualmente en el modal)
+      scriptUrl: "https://script.google.com/macros/s/AKfycbze9TVN70E_wiDP6C4hq0KrPUskAqgMfmy8Cabp6rQS1vg0W4XO8sSwLK84iJqJqIgd1A/exec",                   // <-- PEGUE AQUÍ SU URL /exec DE GOOGLE APPS SCRIPT PARA GITHUB
+      passScore: 75,                   // Porcentaje mínimo aprobatorio (%)
+      checkpointQuestionsCount: 4,     // Número de preguntas aleatorias por comprobación de módulo
+      finalExamQuestionsCount: 12,     // Número de preguntas aleatorias en la evaluación final
+      randomizeOptions: false          // false = preguntas aleatorias por intento; true = preguntas y opciones aleatorias
+    };
+
+    const STORAGE_KEY = "curso_comportamiento_fuego_v3_state";
+    const CONFIG_KEY = "curso_comportamiento_fuego_v3_config";
+
+    let appConfig = { ...DEFAULT_INSTRUCTOR_CONFIG };
+    let instructorUnlockedInModal = false;
+
+    let sessionState = {
+      active: false,
+      user: {
+        nombre: "",
+        cedula: "",
+        rol: "",
+        modoNav: "secuencial"
+      },
+      startTime: null,
+      elapsedSeconds: 0,
+      currentView: "view-login",
+      modules: {
+        mod1: { completed: false, score: 0 },
+        mod2: { completed: false, score: 0 },
+        mod3: { completed: false, score: 0 },
+        mod4: { completed: false, score: 0 }
+      },
+      finalExam: {
+        completed: false,
+        score: 0,
+        passed: false,
+        synced: false
+      }
+    };
+
+    let timerInterval = null;
+    let currentCheckpointQuestions = {
+      mod1: [],
+      mod2: [],
+      mod3: [],
+      mod4: []
+    };
+    let currentExamQuestions = [];
+
+    /* =========================================================================
+       BANCOS DE PREGUNTAS POR MÓDULO (COMPROBACIONES) Y EVALUACIÓN FINAL
+       ========================================================================= */
+    const CHECKPOINT_BANKS = {
+      mod1: [
+        {
+          q: "¿Cuál es el rango óptimo de subordinados que define el principio de alcance de control en operaciones de emergencia?",
+          options: [
+            "Entre 1 y 2 bomberos por oficial.",
+            "Entre 3 y 7 bomberos supervisados eficazmente por un oficial (siendo 5 el ideal).",
+            "Entre 10 y 15 bomberos por compañía."
+          ],
+          ans: 1
+        },
+        {
+          q: "¿Qué norma NFPA establece los requisitos de cualificación profesional para el Oficial de Seguridad del Incidente?",
+          options: [
+            "NFPA 1001",
+            "NFPA 1033",
+            "NFPA 1521"
+          ],
+          ans: 2
+        },
+        {
+          q: "Dentro del Sistema de Gestión de Incidentes (SGI), ¿qué rama de Logística gestiona comunicaciones, asistencia médica al personal y alimentación?",
+          options: [
+            "Rama de Servicio.",
+            "Rama de Soporte.",
+            "Sección de Finanzas."
+          ],
+          ans: 0
+        },
+        {
+          q: "¿Cuándo debe realizarse el análisis completo del estrés en incidentes críticos (CISD) tras finalizar el trabajo en una emergencia traumática?",
+          options: [
+            "Inmediatamente en la escena antes de recoger mangueras.",
+            "72 horas después de haber finalizado el trabajo del incidente.",
+            "Únicamente 30 días después mediante evaluación psicológica anual."
+          ],
+          ans: 1
+        },
+        {
+          q: "¿Qué principio organizativo establece que cada bombero debe informar y recibir órdenes de un único supervisor directo?",
+          options: [
+            "Unidad de mando.",
+            "División del trabajo.",
+            "Disciplina correctiva."
+          ],
+          ans: 0
+        },
+        {
+          q: "¿Cuál es la primera prioridad dentro del Plan de Acción del Incidente (PAI) en el SGI?",
+          options: [
+            "Control de pérdidas y salvamento de bienes.",
+            "Preservar la seguridad y supervivencia del personal interviniente.",
+            "Limpiar el área y proteger el medioambiente."
+          ],
+          ans: 1
+        }
+      ],
+      mod2: [
+        {
+          q: "¿A partir de qué nivel de ruido se exige obligatoriamente el uso de protección auditiva en vehículos y operaciones de bomberos?",
+          options: [
+            "Por encima de los 90 decibelios (dB).",
+            "Únicamente cuando supera los 130 decibelios (dB).",
+            "Solo durante prácticas de tiro o demolición."
+          ],
+          ans: 0
+        },
+        {
+          q: "Si una autoescala aérea entra en contacto con cables eléctricos energizados y el operador debe evacuarla, ¿cuál es la acción correcta?",
+          options: [
+            "Descender lentamente sujetándose firme de ambos pasamanos metálicos.",
+            "Saltar fuera del vehículo sin tocar pasamanos ni hacer contacto simultáneo entre la unidad y el suelo.",
+            "Bajar un pie primero al suelo mientras mantiene una mano apoyada en la puerta."
+          ],
+          ans: 1
+        },
+        {
+          q: "Según NFPA 1500, ¿cuál es la frecuencia mínima de entrenamiento para personal de incendios estructurales?",
+          options: [
+            "Una sesión trimestral y una anual.",
+            "Dos sesiones al año únicamente.",
+            "Mínimo un entrenamiento mensual y al menos dos sesiones anuales para nuevos procedimientos o equipos."
+          ],
+          ans: 2
+        },
+        {
+          q: "¿Qué medida de seguridad eléctrica es obligatoria en herramientas eléctricas portátiles que no poseen doble aislamiento?",
+          options: [
+            "Utilizar un enchufe de tres clavijas con conexión efectiva a tierra.",
+            "Envolver el mango con cinta aislante común y usar adaptador de dos clavijas.",
+            "Operarlas únicamente con generadores sin conexión a tierra."
+          ],
+          ans: 0
+        },
+        {
+          q: "¿Qué práctica está expresamente prohibida en herramientas manuales de palanca o llaves y en motosierras?",
+          options: [
+            "Usar tubos alargadores caseros en llaves/palancas y rellenar combustible con la motosierra caliente o en atmósferas inflamables.",
+            "Inspeccionar mangos antes de cada guardia y usar protección ocular.",
+            "Transportar herramientas cortantes con el filo alejado del cuerpo."
+          ],
+          ans: 0
+        },
+        {
+          q: "¿Qué etiquetas se emplean para mantener la contabilización del personal en operaciones con peligro atmosférico o estructural?",
+          options: [
+            "Etiquetas personales de identificación y etiquetas de control de SCBA.",
+            "Únicamente reportes verbales al final del turno.",
+            "Identificaciones adhesivas colocadas en la autobomba."
+          ],
+          ans: 0
+        }
+      ],
+      mod3: [
+        {
+          q: "¿Cuál mecanismo de transferencia de calor viaja mediante ondas electromagnéticas sin requerir medio material, siendo la causa principal de incendios de exposición y del flashover?",
+          options: [
+            "Conducción molecular directa.",
+            "Convección ascendente de humo.",
+            "Radiación térmica."
+          ],
+          ans: 2
+        },
+        {
+          q: "¿Cómo se denomina la descomposición química irreversible de un combustible sólido mediante la acción del calor para liberar gases inflamables?",
+          options: [
+            "Pirólisis.",
+            "Sublimación inversa.",
+            "Dilución oxidante."
+          ],
+          ans: 0
+        },
+        {
+          q: "Si un gas tiene una densidad de vapor relativa de 1,52 (aire = 1), ¿cómo se comportará al fugarse en un recinto cerrado?",
+          options: [
+            "Ascenderá rápidamente hacia el techo y se disipará por ventilación superior.",
+            "Descenderá y se acumulará a nivel del suelo, sótanos o zanjas por ser más pesado que el aire.",
+            "Permanecerá flotando únicamente a media altura sin desplazarse."
+          ],
+          ans: 1
+        },
+        {
+          q: "¿Qué ocurre con el tejido ignífugo Nomex® en una atmósfera enriquecida con oxígeno?",
+          options: [
+            "Se vuelve completamente incombustible a cualquier concentración de oxígeno.",
+            "Comienza a arder cuando la concentración de oxígeno alcanza aproximadamente el 31%.",
+            "Se disuelve espontáneamente al superar el 22% de oxígeno."
+          ],
+          ans: 1
+        },
+        {
+          q: "¿Cuáles son las equivalencias de 1 caloría y 1 Btu en julios (J) según el Capítulo 2?",
+          options: [
+            "1 caloría = 4,187 J y 1 Btu = 1.055 J.",
+            "1 caloría = 100 J y 1 Btu = 10 J.",
+            "1 caloría = 1.055 J y 1 Btu = 4,187 J."
+          ],
+          ans: 0
+        },
+        {
+          q: "¿Cómo se denomina el intervalo de concentración de gas o vapor en aire comprendido entre el LII y el LIS?",
+          options: [
+            "Rango de inflamabilidad.",
+            "Punto de congelación.",
+            "Coeficiente de flotabilidad."
+          ],
+          ans: 0
+        }
+      ],
+      mod4: [
+        {
+          q: "¿Qué flujo de calor radiante al nivel del suelo y rango aproximado de temperatura en el techo caracterizan la transición hacia el flashover?",
+          options: [
+            "Flujo de 2 kW/m² y temperatura de 100 °C (212 °F).",
+            "Flujo radiante habitualmente > 20 kW/m² y temperaturas aproximadas de 483 °C a 649 °C (900 °F a 1.200 °F).",
+            "Flujo de 5 kW/m² y temperatura inferior a 250 °C."
+          ],
+          ans: 1
+        },
+        {
+          q: "¿Cuál es la acción táctica recomendada para mitigar el riesgo de explosión de humo (backdraft) en una estructura cerrada con gases calientes acumulados?",
+          options: [
+            "Realizar ventilación vertical en el punto más alto del techo antes de abrir accesos horizontales inferiores.",
+            "Abrir de par en par todas las puertas del primer piso sin ventilar el techo.",
+            "Romper todas las ventanas bajas simultáneamente mientras un equipo espera frente a la puerta."
+          ],
+          ans: 0
+        },
+        {
+          q: "¿Qué gas narcótico altamente tóxico se libera frecuentemente al arder materiales sintéticos nitrogenados como poliuretano, nailon o lana?",
+          options: [
+            "Nitrógeno atmosférico puro (N₂).",
+            "Helio (He).",
+            "Cianuro de hidrógeno (HCN)."
+          ],
+          ans: 2
+        },
+        {
+          q: "Ante un incendio Clase D que involucra magnesio, titanio o sodio, ¿qué procedimiento corresponde aplicar?",
+          options: [
+            "Aplicar chorro directo de agua abundante o extintores de CO₂.",
+            "Consultar las hojas MSDS o guía NAERG y emplear agentes en polvo seco especiales Clase D, evitando el agua.",
+            "Usar espuma convencional Clase A a alta presión."
+          ],
+          ans: 1
+        },
+        {
+          q: "¿Cómo afecta la ubicación del foco de fuego en una esquina de una habitación durante la fase de crecimiento?",
+          options: [
+            "Limita el arrastre de aire frío a 90°, elevando la temperatura del penacho y acelerando el avance hacia el flashover.",
+            "Enfría el penacho con aire de los 360° y detiene la combustión.",
+            "Impide la formación de capa térmica en el techo."
+          ],
+          ans: 0
+        },
+        {
+          q: "¿Qué método de extinción emplean principalmente los polvos químicos secos sobre el Tetraedro del Fuego?",
+          options: [
+            "Inhibición de la reacción química en cadena.",
+            "Elevación del punto de fusión del combustible.",
+            "Ventilación forzada del compartimiento."
+          ],
+          ans: 0
+        }
+      ]
+    };
+
+    const EXAM_BANK = [
+      ...CHECKPOINT_BANKS.mod1,
+      ...CHECKPOINT_BANKS.mod2,
+      ...CHECKPOINT_BANKS.mod3,
+      ...CHECKPOINT_BANKS.mod4,
+      {
+        q: "¿Cuáles son los tres deberes fundamentales que resumen la misión de los cuerpos de bomberos?",
+        options: [
+          "Mantener la seguridad pública, estabilizar los incidentes y conservar los bienes.",
+          "Construir redes hidráulicas, redactar leyes penales y administrar hospitales.",
+          "Realizar exclusivamente rescate aéreo, peritaje contable y patrullaje vial."
+        ],
+        ans: 0
+      },
+      {
+        q: "¿Cuál es la principal causa de muerte de personas en la mayoría de los incendios estructurales?",
+        options: [
+          "La inhalación de humo y gases tóxicos del fuego.",
+          "La exposición directa a la luz infrarroja.",
+          "El enfriamiento por corrientes de aire fresco."
+        ],
+        ans: 0
+      },
+      {
+        q: "¿Qué acción debe ejecutarse primero ante un incendio Clase C en equipos eléctricos de alto voltaje?",
+        options: [
+          "Aplicar agua en chorro compacto desde corta distancia.",
+          "Desenergizar el suministro eléctrico antes de aplicar agentes extintores.",
+          "Cubrir el transformador con espuma mecánica Clase A."
+        ],
+        ans: 1
+      },
+      {
+        q: "¿A qué temperatura aproximada entra en ignición el monóxido de carbono (CO) durante el desarrollo hacia el flashover?",
+        options: [
+          "100 °C (212 °F).",
+          "609 °C (1.128 °F).",
+          "21 °C (68 °F)."
+        ],
+        ans: 1
+      }
+    ];
+
+    /* =========================================================================
+       UTILIDADES DE ALEATORIEDAD (FISHER-YATES)
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickRandomQuestions(bank, count, randomizeOpts) {
+      const maxAvailable = bank.length;
+      const safeCount = Math.max(1, Math.min(Number(count) || 1, maxAvailable));
+      const selected = shuffleArray(bank).slice(0, safeCount);
+
+      return selected.map((item) => {
+        if (!randomizeOpts) {
+          return {
+            q: item.q,
+            options: [...item.options],
+            ans: item.ans
+          };
+        }
+        const indexedOptions = item.options.map((text, origIdx) => ({
+          text,
+          isCorrect: origIdx === item.ans
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+        return {
+          q: item.q,
+          options: shuffledOptions.map((o) => o.text),
+          ans: shuffledOptions.findIndex((o) => o.isCorrect)
+        };
+      });
+    }
+
+    /* =========================================================================
+       INICIALIZACIÓN Y GESTIÓN DE SESIÓN
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      loadConfig();
+      loadSavedSession();
+      renderAllCheckpoints();
+      renderFinalExam();
+      updateUI();
+    });
+
+    function loadConfig() {
+      appConfig = { ...DEFAULT_INSTRUCTOR_CONFIG };
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        if (raw) {
+          appConfig = { ...DEFAULT_INSTRUCTOR_CONFIG, ...JSON.parse(raw) };
+        }
+      } catch (e) {
+        console.warn("Error leyendo configuración:", e);
+      }
+      syncConfigInputs();
+    }
+
+    function syncConfigInputs() {
+      document.getElementById("cfgScriptUrl").value = appConfig.scriptUrl || "";
+      document.getElementById("cfgPassScore").value = appConfig.passScore || DEFAULT_INSTRUCTOR_CONFIG.passScore;
+      document.getElementById("cfgCheckpointCount").value = appConfig.checkpointQuestionsCount || DEFAULT_INSTRUCTOR_CONFIG.checkpointQuestionsCount;
+      document.getElementById("cfgExamCount").value = appConfig.finalExamQuestionsCount || DEFAULT_INSTRUCTOR_CONFIG.finalExamQuestionsCount;
+      document.getElementById("cfgShuffleOptions").value = appConfig.randomizeOptions ? "questions_and_options" : "questions_only";
+      document.getElementById("cfgNewPass").value = "";
+      document.getElementById("cfgConfirmPass").value = "";
+      document.getElementById("passChangeStatus").textContent = "";
+    }
+
+    function loadSavedSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.user && parsed.user.nombre) {
+            sessionState = { ...sessionState, ...parsed };
+            document.getElementById("inpNombre").value = sessionState.user.nombre;
+            document.getElementById("inpCedula").value = sessionState.user.cedula;
+            document.getElementById("inpRol").value = sessionState.user.rol;
+            document.getElementById("inpModoNav").value = sessionState.user.modoNav || "secuencial";
+
+            if (sessionState.active) {
+              startSessionTimer();
+            } else {
+              document.getElementById("btnResumeSaved").style.display = "inline-flex";
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("Error cargando sesión:", e);
+      }
+    }
+
+    function saveSession() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionState));
+      } catch (e) {
+        console.warn("No se pudo guardar en localStorage:", e);
+      }
+    }
+
+    document.getElementById("sessionForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("inpNombre").value.trim();
+      const cedula = document.getElementById("inpCedula").value.trim();
+      const rol = document.getElementById("inpRol").value.trim();
+      const modoNav = document.getElementById("inpModoNav").value;
+
+      if (!nombre || !cedula || !rol) return;
+
+      const isDifferentUser = sessionState.user.cedula && sessionState.user.cedula !== cedula;
+      if (isDifferentUser) {
+        sessionState.modules = {
+          mod1: { completed: false, score: 0 },
+          mod2: { completed: false, score: 0 },
+          mod3: { completed: false, score: 0 },
+          mod4: { completed: false, score: 0 }
+        };
+        sessionState.finalExam = { completed: false, score: 0, passed: false, synced: false };
+        sessionState.elapsedSeconds = 0;
+      }
+
+      sessionState.active = true;
+      sessionState.user = { nombre, cedula, rol, modoNav };
+      if (!sessionState.startTime) sessionState.startTime = new Date().toISOString();
+
+      saveSession();
+      startSessionTimer();
+      renderAllCheckpoints();
+      renderFinalExam();
+      updateUI();
+      goToView("view-mod1");
+    });
+
+    document.getElementById("btnResumeSaved").addEventListener("click", () => {
+      sessionState.active = true;
+      saveSession();
+      startSessionTimer();
+      updateUI();
+      goToView(sessionState.currentView && sessionState.currentView !== "view-login" ? sessionState.currentView : "view-mod1");
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+      sessionState.active = false;
+      stopSessionTimer();
+      saveSession();
+      updateUI();
+      goToView("view-login");
+    });
+
+    function startSessionTimer() {
+      stopSessionTimer();
+      timerInterval = setInterval(() => {
+        if (sessionState.active) {
+          sessionState.elapsedSeconds += 1;
+          document.getElementById("sessionTimer").textContent = formatSeconds(sessionState.elapsedSeconds);
+          if (sessionState.elapsedSeconds % 15 === 0) {
+            saveSession();
+          }
+        }
+      }, 1000);
+    }
+
+    function stopSessionTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function formatSeconds(totalSec) {
+      const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    /* =========================================================================
+       NAVEGACIÓN Y ACTUALIZACIÓN DE INTERFAZ
+       ========================================================================= */
+    document.querySelectorAll("#navMenu button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!btn.disabled) {
+          goToView(btn.getAttribute("data-target"));
+        }
+      });
+    });
+
+    function goToView(viewId) {
+      if (!sessionState.active && viewId !== "view-login") {
+        alert("Debe iniciar sesión para acceder a los módulos del curso.");
+        viewId = "view-login";
+      }
+
+      document.querySelectorAll(".view-section").forEach((sec) => sec.classList.remove("active"));
+      const targetSec = document.getElementById(viewId);
+      if (targetSec) targetSec.classList.add("active");
+
+      document.querySelectorAll("#navMenu button").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-target") === viewId);
+      });
+
+      sessionState.currentView = viewId;
+      saveSession();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateUI() {
+      const active = sessionState.active;
+      const freeMode = sessionState.user.modoNav === "libre";
+
+      document.getElementById("headerUserDisplay").textContent = active
+        ? `Participante: ${sessionState.user.nombre} (${sessionState.user.cedula})`
+        : "Sesión: No iniciada";
+      document.getElementById("sessionTimer").textContent = formatSeconds(sessionState.elapsedSeconds);
+      document.getElementById("btnLogout").style.display = active ? "inline-flex" : "none";
+      document.getElementById("btnExportBackup").disabled = !active;
+      document.getElementById("btnResetProgress").disabled = !active;
+
+      const dash = document.getElementById("activeSessionDashboard");
+      if (active) {
+        dash.style.display = "block";
+        document.getElementById("dashUserInfo").innerHTML = `
+          <strong>Nombre:</strong> ${escapeHtml(sessionState.user.nombre)}<br>
+          <strong>ID / Cédula:</strong> ${escapeHtml(sessionState.user.cedula)}<br>
+          <strong>Cargo / Sección:</strong> ${escapeHtml(sessionState.user.rol)}<br>
+          <strong>Navegación:</strong> ${freeMode ? "Exploración Libre" : "Secuencial Guiada"}
+        `;
+        document.getElementById("dashSyncInfo").innerHTML = `
+          <strong>Endpoint Apps Script:</strong> ${appConfig.scriptUrl ? "Configurado ✔" : "No configurado (solo local)"}<br>
+          <strong>Preguntas Examen / Módulos:</strong> ${appConfig.finalExamQuestionsCount} aleatorias / ${appConfig.checkpointQuestionsCount} por módulo<br>
+          <strong>Evaluación Final:</strong> ${sessionState.finalExam.completed ? `${sessionState.finalExam.score}% (${sessionState.finalExam.passed ? "Aprobado" : "No aprobado"})` : "Pendiente"}
+        `;
+      } else {
+        dash.style.display = "none";
+      }
+
+      const m1 = sessionState.modules.mod1.completed;
+      const m2 = sessionState.modules.mod2.completed;
+      const m3 = sessionState.modules.mod3.completed;
+      const m4 = sessionState.modules.mod4.completed;
+
+      setNavButtonState("nav-mod1", "pill-mod1", active, m1, "Disponible");
+      setNavButtonState("nav-mod2", "pill-mod2", active && (freeMode || m1), m2, "Mód. 2");
+      setNavButtonState("nav-mod3", "pill-mod3", active && (freeMode || m2), m3, "Mód. 3");
+      setNavButtonState("nav-mod4", "pill-mod4", active && (freeMode || m3), m4, "Mód. 4");
+      setNavButtonState("nav-exam", "pill-exam", active && (freeMode || m4), sessionState.finalExam.passed, "Examen");
+
+      document.getElementById("next-mod1").disabled = !(freeMode || m1);
+      document.getElementById("next-mod2").disabled = !(freeMode || m2);
+      document.getElementById("next-mod3").disabled = !(freeMode || m3);
+      document.getElementById("next-mod4").disabled = !(freeMode || m4);
+
+      let completedSteps = 0;
+      if (m1) completedSteps++;
+      if (m2) completedSteps++;
+      if (m3) completedSteps++;
+      if (m4) completedSteps++;
+      if (sessionState.finalExam.passed) completedSteps++;
+
+      const pct = Math.round((completedSteps / 5) * 100);
+      document.getElementById("progressPercentText").textContent = `${pct}%`;
+      document.getElementById("progressBarFill").style.width = `${pct}%`;
+
+      document.getElementById("sessionStateSummary").textContent = active
+        ? `Progreso verificado: ${completedSteps} de 5 etapas completadas.`
+        : "Inicie sesión para desbloquear los módulos y guardar su avance.";
+    }
+
+    function setNavButtonState(btnId, pillId, unlocked, completed, defaultText) {
+      const btn = document.getElementById(btnId);
+      const pill = document.getElementById(pillId);
+      btn.disabled = !unlocked;
+      btn.classList.toggle("completed", completed);
+
+      if (!unlocked) {
+        pill.textContent = "Bloqueado";
+      } else if (completed) {
+        pill.textContent = "✔ Listo";
+      } else {
+        pill.textContent = defaultText;
+      }
+    }
+
+    /* =========================================================================
+       COMPROBACIONES ALEATORIAS POR MÓDULO
+       ========================================================================= */
+    function renderAllCheckpoints() {
+      ["mod1", "mod2", "mod3", "mod4"].forEach((modKey) => {
+        renderCheckpoint(modKey);
+      });
+    }
+
+    function renderCheckpoint(modKey) {
+      const box = document.getElementById(`cp-${modKey}`);
+      if (!box) return;
+
+      const count = Number(appConfig.checkpointQuestionsCount) || DEFAULT_INSTRUCTOR_CONFIG.checkpointQuestionsCount;
+      const bank = CHECKPOINT_BANKS[modKey] || [];
+      currentCheckpointQuestions[modKey] = pickRandomQuestions(bank, count, Boolean(appConfig.randomizeOptions));
+
+      const questionsHtml = currentCheckpointQuestions[modKey].map((item, idx) => {
+        const qName = `${modKey}_cp_q_${idx}`;
+        const optsHtml = item.options.map((optText, optIdx) => `
+          <label class="option-label">
+            <input type="radio" name="${qName}" value="${optIdx}">
+            ${escapeHtml(optText)}
+          </label>
+        `).join("");
+
+        return `
+          <div class="question-card" data-qidx="${idx}">
+            <p class="q-text">${idx + 1}. ${escapeHtml(item.q)}</p>
+            ${optsHtml}
+            <div class="feedback-msg" id="fb_${qName}"></div>
+          </div>
+        `;
+      }).join("");
+
+      const modNum = modKey.replace("mod", "");
+      box.innerHTML = `
+        <h3>Comprobación de Conocimiento — Módulo ${modNum}</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">
+          Responda las <strong>${currentCheckpointQuestions[modKey].length} preguntas aleatorias</strong> seleccionadas de su banco del módulo (banco disponible: ${bank.length} preguntas). Requiere al menos <strong>${appConfig.passScore}%</strong> para aprobar.
+        </p>
+        ${questionsHtml}
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="btn btn-primary" onclick="evaluateCheckpoint('${modKey}')">Verificar Respuestas del Módulo ${modNum}</button>
+          <button type="button" class="btn btn-outline" onclick="renderCheckpoint('${modKey}')">↻ Nuevo Intento Aleatorio</button>
+        </div>
+        <div id="result-${modKey}" style="margin-top:12px; font-weight:bold;"></div>
+      `;
+    }
+
+    function evaluateCheckpoint(modKey) {
+      const list = currentCheckpointQuestions[modKey] || [];
+      let hits = 0;
+      let unanswered = 0;
+
+      list.forEach((item, idx) => {
+        const qName = `${modKey}_cp_q_${idx}`;
+        const selected = document.querySelector(`input[name="${qName}"]:checked`);
+        const fb = document.getElementById(`fb_${qName}`);
+
+        if (!selected) {
+          unanswered++;
+          fb.className = "feedback-msg err";
+          fb.textContent = "Seleccione una respuesta antes de verificar.";
+          return;
+        }
+
+        if (Number(selected.value) === item.ans) {
+          hits++;
+          fb.className = "feedback-msg ok";
+          fb.textContent = "✔ Respuesta correcta según el manual técnico.";
+        } else {
+          fb.className = "feedback-msg err";
+          fb.textContent = `✘ Incorrecto. Respuesta correcta: ${item.options[item.ans]}`;
+        }
+      });
+
+      const resultBox = document.getElementById(`result-${modKey}`);
+      if (unanswered > 0) {
+        resultBox.style.color = "var(--danger)";
+        resultBox.textContent = `Faltan ${unanswered} pregunta(s) por responder.`;
+        return;
+      }
+
+      const pct = Math.round((hits / list.length) * 100);
+      const minPass = Number(appConfig.passScore) || DEFAULT_INSTRUCTOR_CONFIG.passScore;
+
+      if (pct >= minPass) {
+        sessionState.modules[modKey] = { completed: true, score: pct };
+        resultBox.style.color = "var(--success)";
+        resultBox.textContent = `✔ ¡Módulo aprobado con ${hits}/${list.length} aciertos (${pct}%)! Ya puede avanzar.`;
+      } else {
+        resultBox.style.color = "var(--danger)";
+        resultBox.textContent = `Obtuvo ${hits}/${list.length} aciertos (${pct}%). Requiere al menos ${minPass}% para aprobar el módulo.`;
+      }
+
+      saveSession();
+      updateUI();
+    }
+
+    /* =========================================================================
+       EVALUACIÓN FINAL ALEATORIA Y SINCRONIZACIÓN CON CÓDIGO.GS
+       ========================================================================= */
+    function renderFinalExam() {
+      const container = document.getElementById("examContainer");
+      container.innerHTML = "";
+      document.getElementById("examResultBox").style.display = "none";
+      document.getElementById("btnSubmitExam").style.display = "inline-flex";
+      document.getElementById("btnRetakeExam").style.display = "none";
+
+      const count = Number(appConfig.finalExamQuestionsCount) || DEFAULT_INSTRUCTOR_CONFIG.finalExamQuestionsCount;
+      currentExamQuestions = pickRandomQuestions(EXAM_BANK, count, Boolean(appConfig.randomizeOptions));
+
+      const introCallout = document.querySelector("#view-exam .callout");
+      if (introCallout) {
+        introCallout.innerHTML = `
+          <span class="callout-title">Instrucciones de Evaluación y Registro</span>
+          Esta evaluación consta de <strong>${currentExamQuestions.length} preguntas seleccionadas aleatoriamente</strong> del banco general de <strong>${EXAM_BANK.length} preguntas</strong> (basado íntegramente en <em>1 Comportamiento del fuego.pdf</em>). Calificación mínima aprobatoria: <strong>${appConfig.passScore}%</strong>. Al finalizar, los resultados se enviarán a Google Sheets si la URL del instructor está configurada.
+        `;
+      }
+
+      currentExamQuestions.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        let optionsHtml = "";
+        item.options.forEach((optText, optIdx) => {
+          optionsHtml += `
+            <label class="option-label">
+              <input type="radio" name="final_q_${idx}" value="${optIdx}">
+              ${escapeHtml(optText)}
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <p class="q-text">${idx + 1}. ${escapeHtml(item.q)}</p>
+          ${optionsHtml}
+          <div class="feedback-msg" id="final_fb_${idx}"></div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function submitFinalExam() {
+      let hits = 0;
+      let unanswered = 0;
+
+      currentExamQuestions.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="final_q_${idx}"]:checked`);
+        const fb = document.getElementById(`final_fb_${idx}`);
+        if (!selected) {
+          unanswered++;
+          fb.className = "feedback-msg err";
+          fb.textContent = "Debe seleccionar una opción.";
+          return;
+        }
+
+        if (Number(selected.value) === item.ans) {
+          hits++;
+          fb.className = "feedback-msg ok";
+          fb.textContent = "✔ Correcto.";
+        } else {
+          fb.className = "feedback-msg err";
+          fb.textContent = `✘ Incorrecto. Respuesta correcta: ${item.options[item.ans]}`;
+        }
+      });
+
+      if (unanswered > 0) {
+        alert(`Por favor responda todas las preguntas antes de enviar (faltan ${unanswered}).`);
+        return;
+      }
+
+      const total = currentExamQuestions.length;
+      const pct = Number(((hits / total) * 100).toFixed(2));
+      const passed = pct >= Number(appConfig.passScore || DEFAULT_INSTRUCTOR_CONFIG.passScore);
+
+      sessionState.finalExam = {
+        completed: true,
+        score: pct,
+        passed: passed,
+        synced: false
+      };
+
+      const resBox = document.getElementById("examResultBox");
+      const titleEl = document.getElementById("examScoreTitle");
+      const detailsEl = document.getElementById("examScoreDetails");
+      const syncEl = document.getElementById("sheetsSyncStatus");
+
+      resBox.style.display = "block";
+      titleEl.style.color = passed ? "var(--success)" : "var(--danger)";
+      titleEl.textContent = passed
+        ? `✔ EVALUACIÓN APROBADA — Calificación: ${pct}% (${hits}/${total})`
+        : `✘ EVALUACIÓN NO APROBADA — Calificación: ${pct}% (${hits}/${total})`;
+
+      detailsEl.textContent = `Participante: ${sessionState.user.nombre} | ID: ${sessionState.user.cedula} | Tiempo acumulado de sesión: ${formatSeconds(sessionState.elapsedSeconds)}.`;
+
+      document.getElementById("btnSubmitExam").style.display = "none";
+      document.getElementById("btnRetakeExam").style.display = "inline-flex";
+
+      if (appConfig.scriptUrl) {
+        syncEl.textContent = "⏳ Enviando resultados al servidor de Google Sheets...";
+        try {
+          const payload = {
+            nombre: sessionState.user.nombre,
+            identificacion: `${sessionState.user.cedula} | ${sessionState.user.rol}`,
+            modulo: "EVALUACION_GLOBAL_PDF",
+            aciertos: hits,
+            total: total,
+            observaciones: `Tiempo estudio: ${formatSeconds(sessionState.elapsedSeconds)} | Módulos: M1=${sessionState.modules.mod1.score}%, M2=${sessionState.modules.mod2.score}%, M3=${sessionState.modules.mod3.score}%, M4=${sessionState.modules.mod4.score}%`
+          };
+
+          const resp = await fetch(appConfig.scriptUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await resp.json();
+          if (data && data.status === "ok") {
+            sessionState.finalExam.synced = true;
+            syncEl.innerHTML = `✔ <strong>Sincronizado con Google Sheets:</strong> Registro <code>${escapeHtml(data.data.idRegistro || "OK")}</code> guardado correctamente.`;
+          } else {
+            syncEl.textContent = `⚠ Respuesta del servidor: ${data.detalle || "Error desconocido"}`;
+          }
+        } catch (err) {
+          syncEl.textContent = `⚠ No se pudo conectar con Google Sheets (${err.message}). Conserve su respaldo JSON local.`;
+        }
+      } else {
+        syncEl.textContent = "ℹ URL de Google Apps Script no configurada. Resultado guardado localmente en este navegador.";
+      }
+
+      saveSession();
+      updateUI();
+    }
+
+    /* =========================================================================
+       RESPALDO, REINICIO Y MODAL DEL INSTRUCTOR CON CLAVE Y CAMBIO MANUAL
+       ========================================================================= */
+    document.getElementById("btnExportBackup").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(sessionState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `progreso_fuego_${sessionState.user.cedula || "participante"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnResetProgress").addEventListener("click", () => {
+      if (confirm("¿Está seguro de reiniciar todo el progreso de los módulos y la evaluación final?")) {
+        sessionState.modules = {
+          mod1: { completed: false, score: 0 },
+          mod2: { completed: false, score: 0 },
+          mod3: { completed: false, score: 0 },
+          mod4: { completed: false, score: 0 }
+        };
+        sessionState.finalExam = { completed: false, score: 0, passed: false, synced: false };
+        sessionState.elapsedSeconds = 0;
+        saveSession();
+        renderAllCheckpoints();
+        renderFinalExam();
+        updateUI();
+        goToView("view-mod1");
+      }
+    });
+
+    document.getElementById("btnOpenConfig").addEventListener("click", () => {
+      instructorUnlockedInModal = false;
+      document.getElementById("instructorAuthGate").style.display = "block";
+      document.getElementById("instructorConfigBody").style.display = "none";
+      document.getElementById("inpInstructorPass").value = "";
+      document.getElementById("authErrorMsg").textContent = "";
+      document.getElementById("pingResultMsg").textContent = "";
+      document.getElementById("configModal").classList.add("open");
+      setTimeout(() => document.getElementById("inpInstructorPass").focus(), 50);
+    });
+
+    document.getElementById("inpInstructorPass").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        verifyInstructorAccess();
+      }
+    });
+
+    function verifyInstructorAccess() {
+      const entered = document.getElementById("inpInstructorPass").value;
+      const expected = appConfig.instructorPasscode || DEFAULT_INSTRUCTOR_CONFIG.instructorPasscode;
+      const errEl = document.getElementById("authErrorMsg");
+
+      if (entered === expected) {
+        instructorUnlockedInModal = true;
+        errEl.textContent = "";
+        syncConfigInputs();
+        document.getElementById("instructorAuthGate").style.display = "none";
+        document.getElementById("instructorConfigBody").style.display = "block";
+      } else {
+        errEl.textContent = "✘ Clave incorrecta. Verifique e intente nuevamente.";
+      }
+    }
+
+    function closeConfigModal() {
+      instructorUnlockedInModal = false;
+      document.getElementById("configModal").classList.remove("open");
+    }
+
+    function saveInstructorConfig() {
+      if (!instructorUnlockedInModal) return;
+
+      const newPass = document.getElementById("cfgNewPass").value;
+      const confirmPass = document.getElementById("cfgConfirmPass").value;
+      const passStatus = document.getElementById("passChangeStatus");
+
+      if (newPass || confirmPass) {
+        if (newPass.length < 4) {
+          passStatus.style.color = "var(--danger)";
+          passStatus.textContent = "La nueva clave debe tener al menos 4 caracteres.";
+          return;
+        }
+        if (newPass !== confirmPass) {
+          passStatus.style.color = "var(--danger)";
+          passStatus.textContent = "La nueva clave y su confirmación no coinciden.";
+          return;
+        }
+        appConfig.instructorPasscode = newPass;
+      }
+
+      appConfig.scriptUrl = document.getElementById("cfgScriptUrl").value.trim();
+      appConfig.passScore = Math.min(100, Math.max(1, Number(document.getElementById("cfgPassScore").value) || DEFAULT_INSTRUCTOR_CONFIG.passScore));
+      appConfig.checkpointQuestionsCount = Math.min(CHECKPOINT_BANKS.mod1.length, Math.max(1, Number(document.getElementById("cfgCheckpointCount").value) || DEFAULT_INSTRUCTOR_CONFIG.checkpointQuestionsCount));
+      appConfig.finalExamQuestionsCount = Math.min(EXAM_BANK.length, Math.max(1, Number(document.getElementById("cfgExamCount").value) || DEFAULT_INSTRUCTOR_CONFIG.finalExamQuestionsCount));
+      appConfig.randomizeOptions = document.getElementById("cfgShuffleOptions").value === "questions_and_options";
+
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig));
+      renderAllCheckpoints();
+      renderFinalExam();
+      updateUI();
+      closeConfigModal();
+    }
+
+    function restoreDefaultConfig() {
+      if (!instructorUnlockedInModal) return;
+      if (confirm("¿Restaurar todos los parámetros y la clave a los valores guardados en DEFAULT_INSTRUCTOR_CONFIG del código?")) {
+        appConfig = { ...DEFAULT_INSTRUCTOR_CONFIG };
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig));
+        syncConfigInputs();
+        renderAllCheckpoints();
+        renderFinalExam();
+        updateUI();
+        document.getElementById("pingResultMsg").style.color = "var(--success)";
+        document.getElementById("pingResultMsg").textContent = "✔ Valores restaurados desde el código fuente.";
+      }
+    }
+
+    async function testAppsScriptConnection() {
+      if (!instructorUnlockedInModal) return;
+      const url = document.getElementById("cfgScriptUrl").value.trim();
+      const msg = document.getElementById("pingResultMsg");
+      if (!url) {
+        msg.textContent = "Ingrese primero la URL /exec de su Web App.";
+        return;
+      }
+      msg.textContent = "Probando conexión...";
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}ping=1`);
+        const json = await res.json();
+        if (json.status === "ok") {
+          msg.style.color = "var(--success)";
+          msg.textContent = `✔ Conexión exitosa: ${json.mensaje} (${json.timestamp})`;
+        } else {
+          msg.style.color = "var(--danger)";
+          msg.textContent = `✘ Error: ${json.detalle || "Respuesta inesperada"}`;
+        }
+      } catch (e) {
+        msg.style.color = "var(--danger)";
+        msg.textContent = `✘ Fallo de red o permisos CORS: ${e.message}`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
